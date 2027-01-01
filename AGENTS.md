@@ -4,7 +4,8 @@ Brújula para dos personas que apunta de una a la otra. Un binario de Go (`api/`
 TypeScript y Canvas (`web/`), instalable como PWA.
 
 Este archivo es para cualquier agente de IA. El repo es la única fuente de verdad: lo que valga recordar se
-escribe aquí o en `docs/`, no en la memoria de un agente.
+escribe aquí o en `docs/`, no en la memoria de un agente. Otros repos no son referencia: ni sus
+convenciones ni sus decisiones valen aquí, salvo que se pida traer algo de ellos.
 
 | Antes de…                                              | Leer                                    |
 | ------------------------------------------------------ | --------------------------------------- |
