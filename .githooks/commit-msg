@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# El formato está en docs/conventions.md
+subject=$(head -n 1 "$1")
+case "$subject" in Merge\ * | Revert\ * | fixup!\ *) exit 0 ;; esac
+
+reject() { echo "Commit rechazado: $1" >&2; exit 1; }
+[[ "$subject" =~ ^(feat|fix|refactor|docs|test|chore)(\((api|web)\))?:\ [a-z] ]] || reject "usa «type(scope): subject», en minúscula"
+[ "${#subject}" -le 72 ] || reject "el resumen pasa de 72 caracteres"
+if grep -qiE '^co-authored-by:|generated with' "$1"; then reject "sin atribución de IA"; fi

@@ -1,0 +1,8 @@
+node_modules/
+dist/*
+api/internal/web/dist/*
+!api/internal/web/dist/.gitkeep
+.data/
+.env
+.claude/settings.local.json
+.claude/worktrees/

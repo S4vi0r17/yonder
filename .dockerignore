@@ -1,0 +1,7 @@
+.git
+.data
+dist
+docs
+**/node_modules
+apps/api/internal/web/dist
+**/.env

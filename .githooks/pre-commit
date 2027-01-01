@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+cd "$(git rev-parse --show-toplevel)" || exit 1
+bunx biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true || exit 1
+[ -z "$(gofmt -l api)" ] || { echo "Go sin formatear: bun run fmt" >&2; exit 1; }

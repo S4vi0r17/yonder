@@ -1,0 +1,26 @@
+{
+  "name": "yonder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "dev": "bun run --parallel dev:web dev:api",
+    "dev:web": "bun run build:web --watch",
+    "dev:api": "cd api && PAIR_KEY=desarrollo PUBLIC_URL=https://localhost DATA_DIR=../.data WEB_DIR=internal/web/dist go run .",
+    "build:web": "cp web/public/* api/internal/web/dist/ && bun build web/index.html --outdir api/internal/web/dist --minify --entry-naming '[name].[ext]' --chunk-naming 'assets/[name]-[hash].[ext]' --asset-naming 'assets/[name]-[hash].[ext]'",
+    "build": "bun run clean && bun run build:web && cd api && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ../dist/yonder .",
+    "clean": "git clean -fdXq api/internal/web/dist",
+    "icons": "bun web/scripts/icons.ts",
+    "fmt": "biome check --write . && gofmt -w api",
+    "check": "scripts/check.sh"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^6.0.1",
+    "@fontsource/pixelify-sans": "^6.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

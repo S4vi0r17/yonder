@@ -1,0 +1,17 @@
+# Producción en Dokploy. Las variables van en su pestaña Environment, nunca en el repo
+services:
+  yonder:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    restart: unless-stopped
+    environment:
+      PAIR_KEY: ${PAIR_KEY:?falta PAIR_KEY}
+      PUBLIC_URL: ${PUBLIC_URL:?falta PUBLIC_URL}
+    expose:
+      - "3200"
+    volumes:
+      - data:/data
+
+volumes:
+  data:
