@@ -2,6 +2,7 @@
 .data
 dist
 docs
-**/node_modules
-apps/api/internal/web/dist
+node_modules
+api/internal/web/dist/*
+!api/internal/web/dist/.gitkeep
 **/.env
