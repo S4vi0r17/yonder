@@ -1,0 +1,266 @@
+@import "@fontsource/jersey-10/400.css";
+@import "@fontsource/pixelify-sans/600.css";
+
+:root {
+  --night: #0b1026;
+  --panel: #1e1b4b;
+  --edge: #070a1a;
+  --cream: #fff4d6;
+  --faded: #c3beeb;
+  --gold: #f2c98a;
+  --heart: #ff4d73;
+  --heart-shade: #b01f46;
+
+  color: var(--cream);
+  background: var(--night);
+  -webkit-text-size-adjust: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font:
+    400 1.5rem / 1.2 "Jersey 10",
+    monospace;
+  font-synthesis: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+}
+
+.screen {
+  height: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: calc(1.5rem + env(safe-area-inset-top)) 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  overflow-y: auto;
+  text-align: center;
+  text-shadow: 2px 2px 0 var(--edge);
+}
+
+h1 {
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(3.5rem, 20vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  text-shadow: 4px 4px 0 var(--heart-shade);
+}
+
+h2 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+#title .primary {
+  margin-top: 2rem;
+}
+
+button,
+input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0;
+  color: var(--cream);
+  background: var(--panel);
+  font: inherit;
+  /* Esquinas recortadas de un píxel, sin imágenes */
+  box-shadow:
+    0 -3px 0 var(--edge),
+    0 3px 0 var(--edge),
+    -3px 0 0 var(--edge),
+    3px 0 0 var(--edge);
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.primary {
+  background: var(--heart-shade);
+  box-shadow:
+    inset 0 3px 0 var(--heart),
+    0 -3px 0 var(--edge),
+    0 3px 0 var(--edge),
+    -3px 0 0 var(--edge),
+    3px 0 0 var(--edge);
+}
+
+button.danger {
+  color: #ffa3b5;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+button:disabled {
+  color: var(--faded);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+
+form,
+label,
+ul {
+  display: grid;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+form {
+  gap: 1.25rem;
+}
+
+.error {
+  min-height: 1.2em;
+  color: #ffa3b5;
+}
+
+ul {
+  padding: 0;
+  gap: 1rem;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+li small {
+  display: block;
+  color: var(--faded);
+}
+
+li button {
+  width: auto;
+}
+
+#compass {
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+
+#partner-status,
+#hint {
+  min-height: 1.2em;
+  color: var(--faded);
+}
+
+#dial {
+  flex: 1;
+  min-height: 9rem;
+}
+
+#distance {
+  min-height: 1em;
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+  /* Deja a la vista la casita con su ventana */
+  padding-top: 5rem;
+}
+
+.actions button {
+  padding-inline: 0.5rem;
+}
+
+#open-settings {
+  position: absolute;
+  top: calc(1.25rem + env(safe-area-inset-top));
+  left: 1.25rem;
+  width: 3rem;
+  padding: 0.75rem;
+}
+
+#open-settings svg {
+  display: block;
+  width: 100%;
+}
+
+#toast {
+  position: fixed;
+  inset: auto 1rem calc(6rem + env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  color: var(--night);
+  background: var(--cream);
+  box-shadow:
+    0 -3px 0 var(--edge),
+    0 3px 0 var(--edge),
+    -3px 0 0 var(--edge),
+    3px 0 0 var(--edge);
+  text-align: center;
+}
+
+#toast:empty {
+  display: none;
+}
+
+dialog {
+  width: min(22rem, calc(100% - 3rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 4px solid var(--gold);
+  color: var(--cream);
+  background: #100e2e;
+}
+
+dialog[open] {
+  display: grid;
+  gap: 1rem;
+}
+
+dialog h2 {
+  text-align: center;
+}
+
+dialog::backdrop {
+  background: rgb(7 10 26 / 0.7);
+}
