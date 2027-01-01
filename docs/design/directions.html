@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seis direcciones para Yonder</title>
+<meta name="claude:search" content="Página para comparar seis direcciones de diseño pixel art de Yonder, una brújula para dos personas. Cada una muestra tres pantallas de celular animadas, sus tokens claros y oscuros y el contraste medido. Un control gira todos los celulares y un mezclador combina forma y colores.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Handjet:wght@400;600&family=Jersey+10&family=Jersey+15&family=Pixelify+Sans:wght@500;600&family=VT323&family=Onest:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;font:17px/1.5 Onest,system-ui,sans-serif;color:var(--foreground);background:var(--background);overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Pixelify Sans",monospace;font-weight:600;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(32px,5vw,44px)}h3{font-size:19px}
+.in{max-width:1240px;margin:auto;padding:0 20px}
+header .in{padding-block:44px 28px;display:grid;gap:14px}header p{max-width:66ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--foreground);color:var(--background)}
+.bar .in{display:flex;gap:10px 22px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar label{display:flex;gap:12px;align-items:center;flex:1 1 240px}input[type=range]{flex:1;height:32px;accent-color:var(--background)}
+button,select{font:600 16px Onest,sans-serif;min-height:44px;padding:8px 16px;border:2px solid currentColor;border-radius:0;background:none;color:inherit;cursor:pointer}
+select option{color:#111;background:#fff}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.d{background:var(--background);color:var(--foreground);padding-block:52px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 48px;margin-bottom:28px}.top div{display:grid;gap:10px;align-content:start}
+.top p{max-width:60ch}a{color:inherit}
+.row{display:flex;gap:12px;overflow-x:auto;padding:6px 6px 18px;scroll-snap-type:x proximity}
+figure{margin:0;flex:none;width:288px;scroll-snap-align:start}figcaption{padding-top:10px;font-size:15px}
+.ph{position:relative;width:288px;height:612px;overflow:hidden;background:var(--background);color:var(--foreground);outline:6px solid #15161b;font-size:22px;line-height:1.1}
+.ph canvas{position:absolute;inset:0;width:288px;height:612px;image-rendering:pixelated}
+.ph>div{position:absolute;inset:0;display:flex;flex-direction:column;padding:26px 20px 20px}
+.ph b{font-weight:400}.ph .n{font-size:38px;line-height:1}.ph .s{color:var(--muted)}.ph .k{font-size:58px;line-height:.95}
+.ph .a{margin-top:auto;display:flex;gap:12px}.ph .b{flex:1;min-height:48px;display:grid;place-items:center;text-align:center;padding:4px 6px;background:var(--surface);color:var(--foreground);box-shadow:inset 0 0 0 2px var(--border)}
+.ph .p{background:var(--primary);color:var(--primary-foreground);box-shadow:none}
+.ph .f{display:grid;gap:4px;margin-bottom:14px}.ph .i{min-height:48px;display:flex;align-items:center;padding:0 12px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--border)}
+.ph .sp{flex:1}.ph .box{background:var(--surface);padding:14px;box-shadow:inset 0 0 0 2px var(--border)}
+.tk{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-size:14px}.tk span{display:inline-flex;gap:8px;align-items:center}.tk i{width:22px;height:22px;border:1px solid var(--foreground)}
+/* Bordado */
+.bordado{font-family:"Jersey 10"}.bordado .b{outline:2px dashed var(--surface);outline-offset:-6px;box-shadow:none;background:var(--accent);color:var(--background)}.bordado .p{background:var(--primary);color:var(--primary-foreground)}.bordado .hd{background:var(--background);align-self:flex-start;padding:4px 8px 6px 0}
+/* Faro */
+.faro{font-family:"Jersey 15"}.faro .a{margin:auto -20px -20px;gap:0}.faro .b{min-height:64px;box-shadow:none}.faro .n{font-size:32px}.faro .k{font-size:76px}.faro .box{box-shadow:none}
+/* Postal */
+.postal{font-family:VT323;font-size:23px}.postal .n{font-size:42px}.postal>div{padding:40px 30px 34px}.postal .b{box-shadow:none;border:4px dotted var(--background);outline:0}.postal .i{background:none;box-shadow:0 2px 0 var(--border);padding:0}
+/* Cartucho */
+.cartucho{font-family:DotGothic16;font-size:18px;line-height:1.35}.cartucho>div{padding:14px}.cartucho .box{box-shadow:inset 0 0 0 2px var(--background),inset 0 0 0 4px var(--foreground)}.cartucho .m{display:grid;min-height:48px;align-items:center}.cartucho .gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:10px 0}
+/* Bloque */
+.bloque{font-family:Handjet;font-weight:600;font-size:22px}.bloque .n{font-size:40px;font-weight:600}.bloque .b{background:none;box-shadow:0 3px 0 var(--foreground);flex:none;place-items:center start;padding:0}.bloque .p{color:var(--primary);box-shadow:0 3px 0 var(--primary)}.bloque .a{justify-content:space-between}.bloque .i{background:none;box-shadow:0 3px 0 var(--foreground);padding:0;font-size:32px}
+/* Ventana */
+.ventana{font-family:"Pixelify Sans"}.ventana .pl{align-self:center;text-align:center;background:var(--surface);padding:8px 18px 10px;box-shadow:inset 0 0 0 2px var(--border)}.ventana .n,.ventana .k{font-family:"Jersey 10"}.ventana{font-family:"Jersey 10"}.ventana .b{background:var(--accent);color:var(--surface);box-shadow:inset 0 0 0 3px var(--border)}.ventana .p{background:var(--primary);color:var(--primary-foreground)}
+.cmp{display:grid;gap:14px;margin-top:22px}.cmp div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 20px;padding-top:14px;border-top:2px solid var(--border)}
+.mix{display:grid;grid-template-columns:288px minmax(0,1fr);gap:32px;margin-top:24px}.mix .c{display:grid;gap:14px;align-content:start}.mix label{display:grid;gap:4px}
+pre{margin:0;padding:16px;overflow:auto;background:var(--surface);font:14px/1.5 ui-monospace,monospace;max-height:330px}
+@media(max-width:760px){.top,.mix{grid-template-columns:minmax(0,1fr)}.cmp div{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>Seis formas de apuntar a alguien</h1>
+<p>Direcciones de diseño para Yonder, todas en pixel art. Cambian la forma de la brújula, no solo sus colores. Gira el celular con el control y mira cómo cada una señala a Julieta, a 575 km hacia el este.</p></div></header>
+<div class="bar"><div class="in"><label for="turn">Gira el celular <input id="turn" type="range" min="-180" max="180" value="62"></label><button id="theme">Ver en oscuro</button></div></div>
+<main id="list"></main>
+<section class="d"><div class="in"><h2>Cuál elegiría</h2><p style="max-width:66ch;margin-top:12px">Bordado. La aguja de la brújula se vuelve una aguja de coser y el hilo rojo une a los dos: la idea solo tiene sentido en esta app. Faro queda segunda, porque encontrar a la otra persona girando el cuerpo es la mejor interacción, aunque la dirección exacta se lee menos rápido.</p><div class="cmp" id="cmp"></div></div></section>
+<section class="d"><div class="in"><h2>Mezclador</h2><p style="margin-top:8px">La forma de una con los colores de otra. Los tokens de abajo son los que usaría el código.</p>
+<div class="mix"><div id="mixed"></div><div class="c"><label for="form">Forma<select id="form"></select></label><label for="pal">Colores<select id="pal"></select></label><button id="copy">Copiar tokens</button><pre id="css"></pre></div></div></div></section>
+<script>{
+const NAMES=['background','surface','foreground','muted','border','primary','primary-foreground','accent','glow'];
+const D=[
+{id:'bordado',name:'Bordado',idea:'Cada píxel es una puntada en punto de cruz. La aguja es de coser, y su hilo rojo baja hasta el botón con el que dices «te extraño».',why:'El punto de cruz ya es pixel art, hecho a mano. Lo manual y textil es la respuesta de 2026 a lo generado por IA.',src:['Creative Bloq','https://www.creativebloq.com/design/graphic-design/texture-warmth-and-tactile-rebellion-the-big-graphic-design-trends-for-2026'],pro:'Propia y con significado. La aguja se lee de un vistazo.',con:'La trama de la tela exige cuidar el contraste del texto.',
+light:['.94 .016 230','.985 .008 230','.27 .07 265','.45 .05 260','.56 .06 250','.5 .19 22','.98 .01 20','.43 .12 255','.8 .13 85'],dark:['.2 .03 265','.27 .04 265','.95 .02 230','.77 .04 250','.6 .05 255','.72 .16 18','.18 .04 20','.76 .09 230','.85 .12 85']},
+{id:'faro',name:'Faro',idea:'Sin brújula redonda. La pantalla es el horizonte: giras con el celular hasta que aparece su faro. Si te está mirando, la luz está encendida.',why:'La profundidad vuelve a las interfaces, aquí con un paisaje plano que se recorre con el cuerpo.',src:['UXPilot','https://uxpilot.ai/blogs/mobile-app-design-trends'],pro:'La interacción más emotiva: hay que buscar a la otra persona.',con:'Si está a tu espalda no la ves; depende de una flecha.',
+light:['.89 .055 215','.975 .012 215','.25 .06 235','.41 .07 235','.5 .08 235','.52 .19 28','.98 .01 30','.53 .11 225','.97 .08 100'],dark:['.23 .05 225','.3 .05 225','.95 .02 210','.79 .05 215','.6 .07 220','.74 .15 35','.19 .04 30','.38 .08 215','.92 .12 95']},
+{id:'postal',name:'Correo aéreo',idea:'Un sobre a nombre de la otra persona. La brújula es el matasellos y la distancia, lo que le falta recorrer a la carta.',why:'El papel y la letra de máquina le dan textura sin efectos.',src:['Creative Bloq','https://www.creativebloq.com/design/graphic-design/texture-warmth-and-tactile-rebellion-the-big-graphic-design-trends-for-2026'],pro:'Habla de la distancia sin tristeza.',con:'El matasellos deja la aguja más chica.',
+light:['.89 .045 250','.97 .012 250','.28 .09 265','.43 .08 262','.55 .08 260','.53 .2 25','.98 .01 20','.45 .17 262','.84 .12 80'],dark:['.23 .06 265','.3 .065 265','.95 .02 250','.79 .05 255','.62 .07 260','.73 .16 22','.18 .04 20','.7 .12 250','.85 .12 80']},
+{id:'cartucho',name:'Cartucho',idea:'Un juego de cuatro tonos. Tú estás en el medio del mapa y las acciones son un menú de diálogo.',why:'La nostalgia de consola, con paleta mínima y tipografía de mapa de bits.',src:['daisyUI Trends','https://trends.daisyui.com/trend/pixel-art/'],pro:'La más juguetona, y casi sin colores que mantener.',con:'Es la idea más vista en pixel art.',
+light:['.93 .04 350','.93 .04 350','.27 .09 350','.45 .12 350','.27 .09 350','.45 .12 350','.95 .03 350','.74 .11 350','.93 .04 350'],dark:['.22 .07 350','.22 .07 350','.92 .05 350','.78 .1 350','.92 .05 350','.78 .1 350','.2 .07 350','.45 .12 350','.92 .05 350']},
+{id:'bloque',name:'Bloque',idea:'Una flecha enorme de bloques y un número. Nada más: ni marco, ni letras, ni paisaje.',why:'La letra y la forma hacen todo el trabajo, como en la gráfica suiza.',src:['UX Magazine','https://uxmag.com/articles/what-can-experience-designers-learn-from-pixel-art'],pro:'La más legible al sol y caminando, y la más simple de mantener.',con:'La menos romántica.',
+light:['.985 0 0','.93 .01 265','.2 .02 265','.45 .02 265','.55 .02 265','.47 .25 265','.98 0 0','.6 .23 18','.9 .1 95'],dark:['.17 .02 265','.26 .03 265','.97 0 0','.76 .02 265','.6 .02 265','.76 .13 250','.17 .02 265','.68 .2 15','.88 .12 90']},
+{id:'ventana',name:'Ventana',idea:'La ventana de Romeo y Julieta. Su marco gira como la brújula, y adentro se enciende la luz cuando la otra persona está mirando.',why:'Sale de la frase que le da nombre a la app. Es lo que ya insinúa la casita del prototipo.',src:['Romeo y Julieta, II.ii','https://www.gutenberg.org/ebooks/1513'],pro:'Cuenta la historia del nombre en una imagen.',con:'Tiene más dibujo y compite un poco con la aguja.',
+light:['.84 .06 165','.975 .015 165','.26 .05 175','.4 .06 170','.45 .07 170','.5 .17 15','.98 .01 20','.42 .09 190','.9 .13 90'],dark:['.27 .045 180','.21 .04 185','.95 .02 150','.8 .04 165','.6 .05 170','.74 .15 15','.18 .04 20','.68 .07 185','.86 .14 85']}];
+const $=i=>document.getElementById(i),root=document.documentElement;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BEARING=107;let heading=62;
+const col=(d,t,n)=>`oklch(${d[t][NAMES.indexOf(n)]})`;
+const vars=(d,t)=>NAMES.map(n=>`--${n}:${col(d,t,n)}`).join(';');
+const probe=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+const lum=c=>{probe.fillStyle=c;probe.fillRect(0,0,1,1);const v=[...probe.getImageData(0,0,1,1).data].slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+// Dibujo: 144 x 306 píxeles lógicos, cada uno de 2 x 2
+const W=144,H=306,TAU=Math.PI*2;
+const HEART=['.##.##.','#######','#######','.#####.','..###..','...#...'];
+const GLYPH={'5':['#####','#....','####.','....#','....#','#...#','.###.'],'7':['#####','....#','...#.','..#..','..#..','..#..','..#..'],k:['#....','#....','#..#.','#.#..','##...','#.#..','#..#.'],m:['.....','.....','##.#.','#.#.#','#.#.#','#.#.#','#.#.#'],N:['#...#','##..#','##..#','#.#.#','#..##','#..##','#...#'],' ':['..','..','..','..','..','..','..']};
+const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const pen=(x,c)=>{const o={
+r:(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))},
+disc:(cx,cy,r,f)=>{for(let y=-r;y<=r;y++){const h=Math.floor(Math.sqrt((r+.4)**2-y**2));o.r(cx-h,cy+y,2*h+1,1,f)}},
+line:(a,b,d,e,f,w=1)=>{const n=Math.ceil(Math.max(Math.abs(d-a),Math.abs(e-b)))||1;for(let i=0;i<=n;i++)o.r(a+(d-a)*i/n-(w-1)/2,b+(e-b)*i/n-(w-1)/2,w,w,f)},
+map:(rows,a,b,s,f,cell)=>rows.forEach((row,j)=>[...row].forEach((q,i)=>{if(q!=='.')(cell||o.r)(a+i*s,b+j*s,s,s,f)})),
+word:(t,a,b,s,f,cell)=>{for(const q of t){const g=GLYPH[q];o.map(g,a,b,s,f,cell);a+=(g[0].length+1)*s}},
+dither:(y0,h,f,p)=>{for(let y=0;y<h;y++)for(let i=0;i<W;i++)if(p(y/h)>(B[y%4][i%4]+.5)/16)o.r(i,y0+y,1,1,f)}};return o};
+const polar=(cx,cy,deg,r)=>[cx+Math.sin(deg*Math.PI/180)*r,cy-Math.cos(deg*Math.PI/180)*r];
+const DRAW={
+bordado(p,c,s,t){
+  for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)p.r(x,y,1,1,c.surface);
+  const st=(x,y,w,h,f)=>{x=Math.round(x/3)*3;y=Math.round(y/3)*3;p.r(x,y,1,1,f);p.r(x+2,y,1,1,f);p.r(x+1,y+1,1,1,f);p.r(x,y+2,1,1,f);p.r(x+2,y+2,1,1,f)};
+  for(let x=3;x<W-3;x+=3){if((x/3)%4!==3){st(x,3,3,3,c.accent);st(x,300,3,3,c.accent)}if((x/3)%4===1)st(x,6,3,3,c.primary)}
+  if(s==='join'){for(let i=0;i<5;i++)p.map(HEART,12+i*26,48,3,i===2?c.primary:c.accent,st);return}
+  if(s==='miss'){const n=still?99:Math.floor(t*30)%200;let k=0;HEART.forEach((row,j)=>[...row].forEach((q,i)=>{if(q==='#')for(let a=0;a<4;a++){if(k++/2<n)st(30+i*12+(a%2)*6,78+j*12+(a>>1)*6,3,3,c.primary),st(33+i*12+(a%2)*6,81+j*12+(a>>1)*6,3,3,c.primary)}}));return}
+  const cx=72,cy=128;for(let a=0;a<360;a+=5){const[x,y]=polar(cx,cy,a-heading,50);st(x,y,3,3,a%45?c.accent:c.foreground)}
+  for(let a=0;a<360;a+=45){const[x,y]=polar(cx,cy,a-heading,57);if(a%90)st(x,y,3,3,c.glow)}
+  {const[x,y]=polar(cx,cy,-heading,39);p.r(x-5,y-6,11,13,c.background);p.map(GLYPH.N,x-2,y-3,1,c.foreground)}
+  const a=BEARING-heading,[tx,ty]=polar(cx,cy,a,44),[ex,ey]=polar(cx,cy,a+180,30);
+  let q=[ex,ey];for(let i=0;i<=60;i++){const u=i/60,v=1-u,x=v**3*ex+3*v*v*u*2+3*v*u*u*-4+u**3*40,y=v**3*ey+3*v*v*u*205+3*v*u*u*250+u**3*272+Math.sin(u*9+t)*(still?0:1);p.line(q[0],q[1],x,y,c.primary,2);q=[x,y]}
+  p.line(ex,ey,tx,ty,c.background,5);p.line(ex,ey,tx,ty,c.foreground,3);const[mx,my]=polar(cx,cy,a+180,8);p.line(mx,my,tx,ty,c.surface,1);const[gx,gy]=polar(cx,cy,a+180,26);p.line(ex,ey,gx,gy,c.primary,1);
+  p.word('575 km',33,216,3,c.foreground,(x,y)=>{p.r(x,y,3,3,c.foreground);p.r(x+1,y+1,1,1,c.muted)})},
+faro(p,c,s,t){
+  const hz=s==='join'?118:172;p.dither(20,hz-20,c.surface,u=>u*.95);
+  p.r(0,hz,W,H-hz,c.accent);for(let i=0;i<44;i++){const y=hz+3+(i*i)%(H-hz-36),w=4+(y-hz)/9;p.r((i*37+(still?0:t*6)*(1+i%3)-heading*1.5+3000)%(W+20)-10,y,w,1,i%3?c.surface:c.background)}
+  const off=s==='home'?((BEARING-heading+540)%360)-180:0,x=72+off*1.7,base=hz;
+  const tower=(k)=>{p.r(x-15*k,base-4*k,30*k,4*k,c.foreground);p.r(x-19*k,base-1,38*k,3,c.foreground);
+   for(let j=0;j<5;j++)p.r(x-(8-j)*k,base-4*k-(j+1)*8*k,(16-2*j)*k,8*k,j%2?c.surface:c.primary);
+   p.r(x-6*k,base-46*k,12*k,2*k,c.foreground);p.r(x-3*k,base-53*k,6*k,7*k,c.glow);p.r(x-5*k,base-56*k,10*k,3*k,c.foreground);p.r(x-2*k,base-58*k,4*k,2*k,c.foreground)};
+  const k=s==='join'?1:1.5;if(Math.abs(off)<60){const ly=base-50*k,sw=still?.3:Math.sin(t*.9);for(let i=6;i<150;i++)for(const q of[1,-1]){const w=i*.1;for(let j=-w;j<w;j+=1)if((i+Math.round(j)+200)%2)p.r(x+q*i,ly+sw*i*.1*q+j,1,1,c.glow)}tower(k)}
+  if(s==='miss'){for(let i=0;i<9;i++){const u=((still?i*.11:t*.14+i*.11)%1);p.map(HEART,x-3+Math.sin(i*2.4+u*3)*58*u,base-72-u*30,i%3?1:2,c.primary)}}
+  if(s==='home'){p.r(0,hz+20,W,13,c.foreground);for(let a=-180;a<540;a+=15){const q=72+(a-heading)*1.7;if(q<-9||q>W+9)continue;if(a%90)p.r(q,hz+24,1,a%45?3:5,c.surface);else if((a+360)%360===0)p.map(GLYPH.N,q-2,hz+23,1,c.glow);else p.r(q-1,hz+22,3,9,c.surface)}
+   p.r(71,hz+17,3,4,c.primary);if(Math.abs(off)>=44){const q=off>0?1:-1,bx=off>0?128:15,b=still?0:Math.round(Math.sin(t*5));for(let i=0;i<9;i++)p.r(bx+q*(i+b)-4*q,110-(8-i),2,(8-i)*2+1,c.primary)}}},
+postal(p,c,s,t){
+  for(let i=-10;i<H+W;i+=1){const f=Math.floor(i/8)%4;if(f===0||f===2){const q=f?c.accent:c.primary;if(i<W+6){p.r(i,0,1,6,q);p.r(i,H-6,1,6,q)}if(i<H){p.r(0,i,6,1,q);p.r(W-6,i,6,1,q)}}}
+  p.r(8,8,W-16,H-16,c.surface);
+  const stamp=(x,y,w,h)=>{p.r(x,y,w,h,c.background);for(let i=0;i<w;i+=4){p.r(x+i,y-1,2,1,c.background);p.r(x+i,y+h,2,1,c.background)}for(let i=0;i<h;i+=4){p.r(x-1,y+i,1,2,c.background);p.r(x+w,y+i,1,2,c.background)}p.r(x+3,y+3,w-6,h-6,c.accent);p.map(HEART,x+w/2-7,y+h/2-6,2,c.surface)};
+  if(s==='join'){stamp(98,16,28,34);return}
+  if(s==='miss'){const b=still?0:Math.sin(t*3)>.6?1:0;p.line(8,70,72,150,c.border);p.line(136,70,72,150,c.border);p.r(8,69,128,1,c.border);p.disc(72,140,24+b,c.primary);for(let a=0;a<360;a+=24){const[x,y]=polar(72,140,a,24);p.disc(Math.round(x),Math.round(y),3,c.primary)}p.map(HEART,58,129,4,c['primary-foreground']);return}
+  stamp(98,16,28,34);const cx=66,cy=154,R=45;
+  for(let j=0;j<5;j++)for(let x=106;x<134;x++)p.r(x,136+j*8+Math.sin(x/4)*2,1,1,c.accent);
+  p.disc(cx,cy,R,c.accent);p.disc(cx,cy,R-2,c.surface);p.disc(cx,cy,R-16,c.accent);p.disc(cx,cy,R-17,c.surface);
+  for(let a=0;a<360;a+=15){const[x,y]=polar(cx,cy,a-heading,R-7);if(a===0){p.r(x-4,y-5,9,11,c.surface);p.map(GLYPH.N,x-2,y-3,1,c.accent)}else if(a%90===0)p.r(x-1,y-1,3,3,c.accent);else p.r(x,y,1,1,c.accent)}
+  const a=BEARING-heading,[x,y]=polar(cx,cy,a,34),[u,v]=polar(cx,cy,a+180,18);p.line(u,v,x,y,c.primary,3);const[g,h]=polar(cx,cy,a,R+2);p.disc(Math.round(g),Math.round(h),7,c.surface);p.map(HEART,g-6,h-5,2,c.primary);p.disc(cx,cy,3,c.primary)},
+cartucho(p,c,s,t){
+  const top=s==='join'?0:58,bot=s==='join'?0:212;if(s==='join')return;
+  p.r(0,top,W,bot-top,c.background);
+  for(let y=top;y<bot;y+=8)for(let x=0;x<W;x+=8){const h=(x*7+y*13+(x*y)%11)%29;if(h<3){p.r(x+2,y+5,1,2,c.accent);p.r(x+4,y+4,1,3,c.accent)}else if(h===5)p.r(x+3,y+3,2,2,c.accent)}
+  const tree=(x,y)=>{p.disc(x,y,6,c.foreground);p.disc(x,y-1,4,c.primary);p.r(x-3,y-4,3,2,c.accent);p.r(x-1,y+6,3,4,c.foreground)};
+  [[10,70],[24,64],[132,72],[118,64],[8,196],[20,204],[136,190],[126,202],[138,92]].forEach(q=>tree(...q));
+  const hop=still?0:Math.floor(t*3)%2,man=(x,y)=>{p.r(x-4,y-9,9,8,c.foreground);p.r(x-3,y-6,7,5,c.background);p.r(x-2,y-5,1,2,c.foreground);p.r(x+2,y-5,1,2,c.foreground);p.r(x-4,y-1,9,6,c.primary);p.r(x-3,y+5,2,3,c.foreground);p.r(x+2,y+5,2,3-hop,c.foreground)};
+  const cx=72,cy=136;if(s==='miss'){man(58,cy);man(86,cy);p.map(HEART,65,112-hop,2,c.primary);return}
+  for(let a=0;a<360;a+=15){const[x,y]=polar(cx,cy,a-heading,42);p.r(x-1,y-1,a%90?1:3,a%90?1:3,c.foreground)}
+  {const[x,y]=polar(cx,cy,-heading,54);p.r(x-5,y-5,11,11,c.background);p.map(GLYPH.N,x-2,y-3,1,c.foreground)}
+  const a=BEARING-heading;for(let i=18;i<36;i+=6){const[x,y]=polar(cx,cy,a,i+(still?0:(t*8)%6));p.r(x-1,y-1,3,3,c.foreground)}
+  const[x,y]=polar(cx,cy,a,46);p.disc(Math.round(x),Math.round(y),9,c.foreground);p.disc(Math.round(x),Math.round(y),8,c.background);p.map(HEART,x-6,y-5,2,c.primary);man(cx,cy)},
+bloque(p,c,s,t){
+  const u=8;if(s==='join'){for(const[x,y]of[[0,1],[1,1],[1,0],[2,1],[3,1],[2,2]])p.r(12+x*u,20+y*u,u-1,u-1,c.primary);return}
+  if(s==='miss'){const b=still?0:Math.sin(t*4)>0?1:0;HEART.forEach((row,j)=>[...row].forEach((q,i)=>{if(q==='#')p.r(2+i*20+b,70+j*20+b,19-2*b,19-2*b,(i+j)%5===0?c.primary:c.accent)}));return}
+  const a=(BEARING-heading)*Math.PI/180,cx=72,cy=118;
+  for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){const x=i*Math.cos(a)+j*Math.sin(a),y=-i*Math.sin(a)+j*Math.cos(a);const inHead=y>=-8&&y<=-1&&Math.abs(x)<=(y+8.6)*.86,inStem=y>-1&&y<=7.4&&Math.abs(x)<=2.3;if(inHead||inStem)p.r(cx+i*u-4,cy+j*u-4,u-1,u-1,Math.hypot(x,y-5)<1.9?c.accent:c.primary)}
+  p.word('575',10,210,5,c.foreground)},
+ventana(p,c,s,t){
+  for(let y=0;y<H;y+=9)for(let x=(y/9)%2?0:-9;x<W;x+=18){p.r(x,y+8,18,1,c.border);p.r(x+17,y,1,9,c.border)}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((x+y)%2&&((y%9)===8||((x+((Math.floor(y/9)%2)?0:9))%18)===17))p.r(x,y,1,1,c.background);
+  const cx=72,cy=s==='join'?74:134,R=s==='join'?38:56;
+  p.disc(cx,cy,R+2,c.foreground);p.disc(cx,cy,R,c.surface);p.disc(cx,cy,R-6,c.foreground);p.disc(cx,cy,R-7,s==='join'?c.accent:c.glow);
+  if(s==='join'){p.r(cx-1,cy-R+7,3,2*R-13,c.foreground);p.r(cx-R+7,cy-1,2*R-13,3,c.foreground);return}
+  const b=still?0:Math.round(Math.sin(t*1.2)),ink=c.night,who=(x,f,hair)=>{p.disc(x+b,cy+6,10,f);p.r(x-14+b,cy+18,29,26,f);p.disc(x-10+b,cy+20,5,f);p.disc(x+10+b,cy+20,5,f);p.r(x-9+b,cy+10,19,10,f);if(hair){p.r(x-11+b,cy+4,5,20,f);p.r(x+7+b,cy+4,5,20,f)}};
+  if(s==='miss'){who(58,ink,1);who(88,ink,0);for(let i=0;i<4;i++){const u=(still?i*.25:(t*.3+i*.25)%1);p.map(HEART,70+Math.sin(i*2+u*4)*16,cy-4-u*34,i%2?1:2,c.primary)}}
+  else who(72,ink,1);
+  for(let y=-R-2;y<=R+2;y++)for(let x=-R-2;x<=R+2;x++){const d=Math.hypot(x,y);if(d>R-6.6&&d<=R+2.4)p.r(cx+x,cy+y,1,1,d>R+.4||d<=R-5.6?c.foreground:c.surface)}
+  if(s==='miss')return;
+  for(const a of[0,90]){const[x,y]=polar(cx,cy,a-heading,R-7),[u,v]=polar(cx,cy,a+180-heading,R-7);const[x2,y2]=polar(cx,cy,a-heading,26),[u2,v2]=polar(cx,cy,a+180-heading,26);p.line(x,y,x2,y2,c.foreground,2);p.line(u,v,u2,v2,c.foreground,2)}
+  {const[x,y]=polar(cx,cy,-heading,R-3);p.disc(Math.round(x),Math.round(y),6,c.surface);p.map(GLYPH.N,x-2,y-3,1,c.foreground)}
+  const a=BEARING-heading,[x,y]=polar(cx,cy,a,R-1);for(let i=0;i<3;i++){const[q,w]=polar(cx,cy,a,R-14-i*5);p.r(q-1,w-1,3-(i>1),3-(i>1),c.primary)}p.disc(Math.round(x),Math.round(y),10,c.foreground);p.disc(Math.round(x),Math.round(y),9,c.surface);p.map(HEART,x-6,y-5,2,c.primary)}
+};
+const btn=(a='Te extraño',b='¿Dónde estás?')=>`<div class="a"><span class="b p">${a}</span><span class="b">${b}</span></div>`;
+const fields=`<div class="f"><span>Tu nombre</span><span class="i">Romeo</span></div><div class="f"><span>Clave de los dos</span><span class="i">••••••••</span></div>`;
+const one=t=>`<div class="a"><span class="b p">${t}</span></div>`;
+const UI={
+bordado:{home:`<div class="hd"><div class="n">Julieta</div><div class="s">mirando ahora, al este</div></div>${btn()}`,join:`<div style="height:128px"></div><div class="hd n" style="margin-bottom:14px">¿Quién eres?</div>${fields}${one('Entrar')}`,miss:`<div class="hd"><div class="n">Julieta te extraña</div></div>${one('Yo también')}`},
+faro:{home:`<div class="k">575 km</div><div class="n">Julieta, al este</div><div>su luz está encendida</div>${btn()}`,join:`<div style="height:214px"></div><div class="box" style="margin:0 -20px -20px;flex:1;padding:20px;display:flex;flex-direction:column"><div class="n" style="margin-bottom:12px">¿Quién eres?</div>${fields}<div class="a" style="margin-bottom:-20px"><span class="b p">Entrar</span></div></div>`,miss:`<div class="k" style="font-size:54px">Julieta te extraña</div>${btn('Yo también','Cerrar')}`},
+postal:{home:`<div style="height:70px;width:150px" class="s">Para:<div class="n" style="color:var(--foreground)">Julieta</div></div><div style="height:302px;flex:none"></div><div>Faltan 575 km al este.<br><span class="s">La está mirando ahora.</span></div>${btn('Te extraño','¿Dónde estás?')}`,join:`<div class="n" style="width:150px;margin-bottom:54px">¿Quién la envía?</div>${fields}${one('Sellar y entrar')}`,miss:`<div class="n" style="margin-top:4px">Carta de Julieta</div><div style="height:248px"></div><div style="font-size:30px;text-align:center">Te extraño.</div>${one('Responder: yo también')}`},
+cartucho:{home:`<div class="box">JULIETA · 575 km<br>Está al este.</div><div class="box" style="margin-top:auto;padding-block:8px"><span class="m">▸ Te extraño</span><span class="m">&nbsp;&nbsp; ¿Dónde estás?</span><span class="m">&nbsp;&nbsp; Ajustes</span></div>`,join:`<div class="box" style="margin-bottom:14px">¿Cómo te llamas?<br>▸ ROMEO_</div><div class="box"><div class="gr">${[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'].map(l=>`<span>${l}</span>`).join('')}</div></div><div class="box" style="margin-top:14px">Clave de los dos<br>••••••••</div><div class="box" style="margin-top:auto"><span class="m">▸ Empezar la partida</span></div>`,miss:`<div class="box">JULIETA</div><div class="box" style="margin-top:auto;min-height:170px">¡Julieta te extraña!<br>¿Qué le dices?<span class="m" style="margin-top:8px">▸ Yo también</span><span class="m">&nbsp;&nbsp; Ya voy</span></div>`},
+bloque:{home:`<div class="n">Julieta</div><div class="sp"></div><div style="text-align:right;margin-bottom:58px;font-size:30px">km<br>este</div>${btn()}`,join:`<div style="height:96px"></div><div class="n" style="margin-bottom:26px">¿Quién eres?</div>${fields}${one('Entrar')}`,miss:`<div class="n">Julieta<br>te extraña</div><div class="a"><span class="b p">Yo también</span><span class="b">Cerrar</span></div>`},
+ventana:{home:`<div class="pl"><div class="n">Julieta</div><div class="s">tiene la luz encendida</div></div><div class="sp"></div><div class="pl" style="margin-bottom:22px"><div class="k" style="font-size:50px">575 km</div><div class="s">al este</div></div>${btn()}`,join:`<div style="height:220px"></div><div class="box"><div class="n" style="margin-bottom:12px">¿Quién toca?</div>${fields}</div>${one('Entrar')}`,miss:`<div class="pl"><div class="n">Julieta te extraña</div></div>${one('Yo también')}`}};
+const live=[],seen=new IntersectionObserver(es=>es.forEach(e=>{e.target.on=e.isIntersecting}));
+function phone(form,pal,screen,flip){const el=document.createElement('div');el.className='ph '+form.id;el.innerHTML=`<canvas width="${W}" height="${H}" aria-hidden="true"></canvas><div>${UI[form.id][screen]}</div>`;const v={el,form,pal,screen,flip,x:el.firstChild.getContext('2d')};live.push(v);seen.observe(el);tint(v);return el}
+const themeNow=()=>root.dataset.theme==='dark'?'dark':'light';
+function tint(v){const t=v.flip?(themeNow()==='dark'?'light':'dark'):themeNow();v.el.style.cssText=vars(v.pal,t);v.c=Object.fromEntries(NAMES.map(n=>[n,col(v.pal,t,n)]));v.c.night=t==='dark'?v.c.background:v.c.foreground}
+function paint(v,t){v.x.fillStyle=v.c.background;v.x.fillRect(0,0,W,H);DRAW[v.form.id](pen(v.x),v.c,v.screen,t)}
+const CAP={home:'La brújula',join:'Entrar',miss:'Cuando te extraña'};
+for(const d of D){const s=document.createElement('section');s.className='d';s.id=d.id;s.d=d;
+ s.innerHTML=`<div class="in"><div class="top"><div><h2>${d.name}</h2><p>${d.idea}</p></div><div><p>${d.why} <a href="${d.src[1]}">${d.src[0]}</a></p><p><strong>A favor:</strong> ${d.pro}<br><strong>En contra:</strong> ${d.con}</p></div></div><div class="row"></div><div class="tk"></div></div>`;
+ const row=s.querySelector('.row');for(const[k,f]of[['home'],['join'],['miss'],['home',1]]){const g=document.createElement('figure');g.append(phone(d,d,k,f));const q=document.createElement('figcaption');q.textContent=f?'En el otro tema':CAP[k];g.append(q);row.append(g)}$('list').append(s)}
+function theme(){const t=themeNow();document.body.style.cssText=vars(D[4],t);for(const s of document.querySelectorAll('#list .d')){s.style.cssText=vars(s.d,t);const c=n=>col(s.d,t,n),q=(a,b)=>contrast(c(a),c(b)).toFixed(1).replace('.',',');s.querySelector('.tk').innerHTML=NAMES.map(n=>`<span><i style="background:${c(n)}"></i>${n}</span>`).join('')+`<span>Contraste: texto ${q('foreground','background')}, apagado ${q('muted','background')}, botón ${q('primary-foreground','primary')}</span>`}
+ live.forEach(tint);$('theme').textContent=t==='dark'?'Ver en claro':'Ver en oscuro';mix()}
+const opts=D.map((d,i)=>`<option value="${i}">${d.name}</option>`).join('');$('form').innerHTML=$('pal').innerHTML=opts;
+let mv;function mix(){const f=D[$('form').value],q=D[$('pal').value];if(mv)live.splice(live.indexOf(mv),1);const el=phone(f,q,'home');mv=live.at(-1);el.on=true;$('mixed').replaceChildren(el);$('css').textContent=`:root {\n  color-scheme: light dark;\n${NAMES.map((n,i)=>`  --${n}: light-dark(oklch(${q.light[i]}), oklch(${q.dark[i]}));`).join('\n')}\n}`}
+$('cmp').innerHTML=[['Bordado','Se lee bien caminando. La más propia. Mantenimiento medio.'],['Faro','La más emotiva. La dirección exacta toma un segundo más.'],['Correo aéreo','Tierna y clara. La aguja es la más chica.'],['Cartucho','Divertida. Es la que más se parece a otras.'],['Bloque','La mejor al sol y la más simple. Poco romántica.'],['Ventana','La más fiel al nombre. Es la que lleva más dibujo.']].map(r=>`<div><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('');
+$('form').onchange=$('pal').onchange=mix;
+$('theme').onclick=()=>{root.dataset.theme=themeNow()==='dark'?'light':'dark';theme()};
+$('turn').oninput=e=>{heading=+e.target.value;if(still)live.forEach(v=>paint(v,1))};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('css').textContent);$('copy').textContent='Copiado'}catch{$('copy').textContent='Selecciónalo abajo'}setTimeout(()=>$('copy').textContent='Copiar tokens',1800)};
+theme();live.forEach(v=>paint(v,1));
+let last=0;const loop=n=>{if(n-last>80){last=n;for(const v of live)if(v.el.on)paint(v,n/1000)}requestAnimationFrame(loop)};if(!still)requestAnimationFrame(loop);
+}</script></body></html>
