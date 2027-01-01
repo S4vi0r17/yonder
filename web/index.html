@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1026" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fedeec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#31091f" />
     <meta name="robots" content="noindex" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Yonder</title>
     <link rel="manifest" href="./public/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="./public/icon-192.png" />
@@ -17,18 +18,21 @@
 
     <main>
       <section id="title" class="screen">
+        <div class="stage"></div>
         <h1>yonder</h1>
         <p data-text="tagline"></p>
         <button type="button" id="start" class="primary" data-text="start"></button>
       </section>
 
       <section id="install" class="screen" hidden>
+        <div class="stage"></div>
         <h2 data-text="installTitle"></h2>
         <p data-text="installIos"></p>
         <button type="button" id="skip-install" data-text="skipInstall"></button>
       </section>
 
       <section id="join" class="screen" hidden>
+        <div class="stage"></div>
         <h2 data-text="joinTitle"></h2>
         <form id="join-form">
           <label><span data-text="name"></span><input name="name" maxlength="20" autocomplete="given-name" required /></label>
@@ -39,6 +43,7 @@
       </section>
 
       <section id="full" class="screen" hidden>
+        <div class="stage"></div>
         <h2 data-text="fullTitle"></h2>
         <p data-text="fullText"></p>
         <ul id="places"></ul>
@@ -53,12 +58,12 @@
         </button>
         <header>
           <h2 id="partner-name"></h2>
+          <p id="distance"></p>
           <p id="partner-status"></p>
         </header>
-        <div id="dial"></div>
-        <p id="distance"></p>
+        <div id="dial" class="stage"></div>
         <p id="hint"></p>
-        <div class="actions">
+        <div class="menu">
           <button type="button" id="miss" class="primary" data-text="miss"></button>
           <button type="button" id="ask" data-text="ask"></button>
         </div>
@@ -71,7 +76,7 @@
       <h2 data-text="settings"></h2>
       <button type="button" id="enable-push"></button>
       <button type="button" id="toggle-sharing"></button>
-      <button type="button" id="leave" class="danger" data-text="leave"></button>
+      <button type="button" id="leave" data-text="leave"></button>
       <button type="button" id="close-settings" class="primary" data-text="close"></button>
     </dialog>
 

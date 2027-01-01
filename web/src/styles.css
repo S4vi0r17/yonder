@@ -1,19 +1,28 @@
 @import "@fontsource/jersey-10/400.css";
-@import "@fontsource/pixelify-sans/600.css";
 
 :root {
-  --night: #0b1026;
-  --panel: #1e1b4b;
-  --edge: #070a1a;
-  --cream: #fff4d6;
-  --faded: #c3beeb;
-  --gold: #f2c98a;
-  --heart: #ff4d73;
-  --heart-shade: #b01f46;
+  color-scheme: light dark;
+  --background: oklch(0.93 0.04 350);
+  --foreground: oklch(0.27 0.09 350);
+  --muted: oklch(0.45 0.12 350);
+  --primary: oklch(0.45 0.12 350);
+  --primary-foreground: oklch(0.95 0.03 350);
+  --accent: oklch(0.74 0.11 350);
 
-  color: var(--cream);
-  background: var(--night);
+  color: var(--foreground);
+  background: var(--background);
   -webkit-text-size-adjust: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.22 0.07 350);
+    --foreground: oklch(0.92 0.05 350);
+    --muted: oklch(0.78 0.1 350);
+    --primary: oklch(0.78 0.1 350);
+    --primary-foreground: oklch(0.2 0.07 350);
+    --accent: oklch(0.45 0.12 350);
+  }
 }
 
 * {
@@ -56,28 +65,33 @@ main {
   height: 100%;
   max-width: 28rem;
   margin-inline: auto;
-  padding: calc(1.5rem + env(safe-area-inset-top)) 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
+  /* Arriba queda libre la cenefa bordada */
+  padding: calc(3.5rem + env(safe-area-inset-top)) 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 1rem;
   overflow-y: auto;
-  text-align: center;
-  text-shadow: 2px 2px 0 var(--edge);
 }
 
-h1 {
-  font-family: "Pixelify Sans", monospace;
-  font-size: clamp(3.5rem, 20vw, 5.5rem);
-  font-weight: 600;
-  line-height: 1;
-  text-shadow: 4px 4px 0 var(--heart-shade);
+.stage {
+  flex: none;
+  height: 5rem;
 }
 
+h1,
 h2 {
   font-size: 2.5rem;
   font-weight: 400;
   line-height: 1;
+}
+
+h1 {
+  font-size: clamp(5rem, 30vw, 8rem);
+  line-height: 0.8;
+}
+
+#title {
+  justify-content: center;
 }
 
 #title .primary {
@@ -89,37 +103,27 @@ input {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 1rem;
-  border: 0;
+  border: 2px solid var(--foreground);
   border-radius: 0;
-  color: var(--cream);
-  background: var(--panel);
+  color: inherit;
+  background: var(--background);
   font: inherit;
-  /* Esquinas recortadas de un píxel, sin imágenes */
-  box-shadow:
-    0 -3px 0 var(--edge),
-    0 3px 0 var(--edge),
-    -3px 0 0 var(--edge),
-    3px 0 0 var(--edge);
 }
 
+/* Un parche cosido: la costura va por dentro del borde */
 button {
+  border: 0;
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
 button.primary {
-  background: var(--heart-shade);
-  box-shadow:
-    inset 0 3px 0 var(--heart),
-    0 -3px 0 var(--edge),
-    0 3px 0 var(--edge),
-    -3px 0 0 var(--edge),
-    3px 0 0 var(--edge);
-}
-
-button.danger {
-  color: #ffa3b5;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  outline-color: var(--primary-foreground);
 }
 
 button:active:not(:disabled) {
@@ -127,13 +131,17 @@ button:active:not(:disabled) {
 }
 
 button:disabled {
-  color: var(--faded);
+  color: var(--muted);
   cursor: default;
 }
 
+button.primary:disabled {
+  color: var(--primary-foreground);
+}
+
 :focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 4px;
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
 }
 
 form,
@@ -141,7 +149,6 @@ label,
 ul {
   display: grid;
   gap: 0.5rem;
-  text-align: left;
 }
 
 form {
@@ -150,7 +157,7 @@ form {
 
 .error {
   min-height: 1.2em;
-  color: #ffa3b5;
+  color: var(--primary);
 }
 
 ul {
@@ -168,7 +175,7 @@ li {
 
 li small {
   display: block;
-  color: var(--faded);
+  color: var(--muted);
 }
 
 li button {
@@ -176,45 +183,97 @@ li button {
 }
 
 #compass {
-  justify-content: flex-start;
   gap: 0.5rem;
+}
+
+#compass header {
+  padding-right: 3.5rem;
+}
+
+#distance {
+  min-height: 1.2em;
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
 #partner-status,
 #hint {
   min-height: 1.2em;
-  color: var(--faded);
+  color: var(--muted);
+}
+
+#hint {
+  text-align: center;
 }
 
 #dial {
   flex: 1;
-  min-height: 9rem;
+  min-height: 11rem;
 }
 
-#distance {
-  min-height: 1em;
-  font-size: 3.5rem;
-  line-height: 1;
+.menu {
+  padding: 0.5rem;
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
 }
 
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.875rem;
-  /* Deja a la vista la casita con su ventana */
-  padding-top: 5rem;
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--foreground);
+  background: none;
+  text-align: left;
 }
 
-.actions button {
-  padding-inline: 0.5rem;
+.menu button:not(:focus-visible) {
+  outline: 0;
+}
+
+.menu button.primary {
+  color: var(--primary);
+}
+
+.menu button:disabled {
+  color: var(--muted);
+}
+
+.menu button::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(
+    0 0,
+    2px 0,
+    2px 2px,
+    4px 2px,
+    4px 4px,
+    6px 4px,
+    6px 6px,
+    8px 6px,
+    8px 8px,
+    6px 8px,
+    6px 10px,
+    4px 10px,
+    4px 12px,
+    2px 12px,
+    2px 14px,
+    0 14px
+  );
 }
 
 #open-settings {
   position: absolute;
-  top: calc(1.25rem + env(safe-area-inset-top));
-  left: 1.25rem;
+  top: calc(3rem + env(safe-area-inset-top));
+  right: max(0.75rem, calc(50% - 13.25rem));
   width: 3rem;
   padding: 0.75rem;
+}
+
+#open-settings:not(:focus-visible) {
+  outline: 0;
 }
 
 #open-settings svg {
@@ -224,18 +283,12 @@ li button {
 
 #toast {
   position: fixed;
-  inset: auto 1rem calc(6rem + env(safe-area-inset-bottom));
-  width: fit-content;
+  inset: auto 1rem calc(8.9rem + env(safe-area-inset-bottom));
   max-width: 26rem;
   margin-inline: auto;
   padding: 0.75rem 1rem;
-  color: var(--night);
-  background: var(--cream);
-  box-shadow:
-    0 -3px 0 var(--edge),
-    0 3px 0 var(--edge),
-    -3px 0 0 var(--edge),
-    3px 0 0 var(--edge);
+  color: var(--background);
+  background: var(--foreground);
   text-align: center;
 }
 
@@ -247,9 +300,9 @@ dialog {
   width: min(22rem, calc(100% - 3rem));
   margin: auto;
   padding: 1.5rem;
-  border: 4px solid var(--gold);
-  color: var(--cream);
-  background: #100e2e;
+  border: 2px solid var(--foreground);
+  color: inherit;
+  background: var(--background);
 }
 
 dialog[open] {
@@ -257,10 +310,6 @@ dialog[open] {
   gap: 1rem;
 }
 
-dialog h2 {
-  text-align: center;
-}
-
 dialog::backdrop {
-  background: rgb(7 10 26 / 0.7);
+  background: oklch(0.2 0.07 350 / 0.6);
 }

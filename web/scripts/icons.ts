@@ -1,20 +1,14 @@
 // Genera los iconos de la app desde el mismo corazón que dibuja la brújula: bun icons
 import { crc32, deflateSync } from 'node:zlib';
-import { HEART } from '../src/scene/sprites.ts';
+import { HEART, STITCH } from '../src/scene/sprites.ts';
 
 type Color = [number, number, number, number];
 
 const CLEAR: Color = [0, 0, 0, 0];
 const WHITE: Color = [255, 255, 255, 255];
-const NIGHT: Color = [11, 16, 38, 255];
-const RING: Color = [242, 201, 138, 255];
-const STAR: Color = [255, 244, 214, 255];
-const HEART_COLORS: Record<string, Color> = {
-  k: [74, 15, 51, 255],
-  r: [255, 77, 115, 255],
-  l: [255, 194, 207, 255],
-  d: [201, 37, 79, 255],
-};
+// Los tokens background y primary del tema claro, en RGB
+const BACKGROUND: Color = [254, 222, 236, 255];
+const PRIMARY: Color = [132, 52, 95, 255];
 
 function chunk(type: string, data: Buffer): Buffer {
   const body = Buffer.concat([Buffer.from(type), data]);
@@ -47,19 +41,17 @@ function png(size: number, grid: number, colorAt: (x: number, y: number) => Colo
 const heartAt = (x: number, y: number) => HEART[y]?.[x] ?? '.';
 
 const GRID = 32;
-const STARS = new Set(['5,6', '26,5', '4,25', '27,26', '16,2']);
 
 function iconColor(x: number, y: number): Color {
-  const heart = HEART_COLORS[heartAt(x - 10, y - 11)];
-  if (heart) return heart;
-  const distance = Math.hypot(x - 15.5, y - 15.5);
-  if (distance > 10.3 && distance < 12.2) return RING;
-  return STARS.has(`${x},${y}`) ? STAR : NIGHT;
+  const column = Math.floor((x - 5) / STITCH);
+  const row = Math.floor((y - 7) / STITCH);
+  const isHole = (x - 5) % STITCH === 1 && (y - 7) % STITCH === 0;
+  return heartAt(column, row) === '.' || isHole ? BACKGROUND : PRIMARY;
 }
 
 for (const size of [192, 512]) await Bun.write(`web/public/icon-${size}.png`, png(size, GRID, iconColor));
 // Android pinta el badge de un solo color: solo importa la silueta
 await Bun.write(
   'web/public/badge-96.png',
-  png(96, 16, (x, y) => (heartAt(x - 1, y - 2) === '.' ? CLEAR : WHITE)),
+  png(96, 16, (x, y) => (heartAt(Math.floor((x - 1) / 2), Math.floor((y - 2) / 2)) === '.' ? CLEAR : WHITE)),
 );

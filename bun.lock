@@ -6,7 +6,6 @@
       "name": "yonder",
       "dependencies": {
         "@fontsource/jersey-10": "^6.0.1",
-        "@fontsource/pixelify-sans": "^6.0.1",
       },
       "devDependencies": {
         "@biomejs/biome": "^2.6.12",
@@ -39,8 +38,6 @@
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.12", "", { "os": "win32", "cpu": "x64" }, "sha512-qhKrlRlhBo0gnkcWEgewBMBnq9Czv79vZvywR6PtVPO72KLdLF5pjsL+tOSSxXeCtHCCjObsEg+RLjF3L33sNw=="],
 
     "@fontsource/jersey-10": ["@fontsource/jersey-10@6.0.1", "", {}, "sha512-wOEqcyNmFGeqoTxPw0B+rmSFqJa2Xw/FRNJjMP8a57of4Fq5JYOBuQXc1DuHe6p2x1SD6AjzjhTxqrWSSOvB1Q=="],
-
-    "@fontsource/pixelify-sans": ["@fontsource/pixelify-sans@6.0.1", "", {}, "sha512-TAHz0qnNqPh1I7pf9Tivd+6kk8LoL66H3eRso0KSRxie2crP598Dvh5xEx2soeoDFa1NFrPlBbni6rcPBwd9EQ=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 

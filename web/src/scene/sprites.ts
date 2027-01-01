@@ -1,66 +1,31 @@
-export const COLORS = {
-  night: ['#0b1026', '#141640', '#251d57', '#46286c', '#743a78', '#a9506f'],
-  star: '#fff4d6',
-  dimStar: '#8a86c4',
-  moon: '#ffeec2',
-  moonShade: '#e0bd92',
-  farHill: '#2b1b4d',
-  nearHill: '#150f30',
-  house: '#0d0922',
-  windowOn: '#ffd166',
-  windowOff: '#2f2352',
-  face: '#100e2e',
-  faceEdge: '#1e1b4b',
-  ring: '#f2c98a',
-  ringShade: '#a8705c',
-  cream: '#fff4d6',
-  faded: '#6f69a8',
-} as const;
+// Un símbolo por puntada. Los nombres son los tokens de styles.css
+export const COLOR_NAMES = ['background', 'foreground', 'muted', 'primary', 'accent'] as const;
+export type Colors = Record<(typeof COLOR_NAMES)[number], string>;
 
-const HEART_PALETTE: Record<string, string> = { k: '#4a0f33', r: '#ff4d73', l: '#ffc2cf', d: '#c9254f' };
-const LOST_PALETTE: Record<string, string> = { k: '#241d4d', r: '#7d76b5', l: '#bdb8e6', d: '#58518f' };
+const SYMBOLS: Record<string, keyof Colors> = { f: 'foreground', m: 'muted', p: 'primary', a: 'accent' };
 
 type Sprite = readonly string[];
 
-export const HEART: Sprite = [
-  '..kkk...kkk..',
-  '.krrrk.krrrk.',
-  'krllrrkrrrrrk',
-  'krlrrrrrrrrdk',
-  'krrrrrrrrrrdk',
-  '.krrrrrrrrdk.',
-  '..krrrrrrdk..',
-  '...krrrrdk...',
-  '....krrdk....',
-  '.....kdk.....',
-  '......k......',
-];
-
+export const HEART: Sprite = ['.pp.pp.', 'ppppppp', 'ppppppp', '.ppppp.', '..ppp..', '...p...'];
+export const LOST_HEART: Sprite = HEART.map((row) => row.replaceAll('p', 'a'));
 export const BIG_HEART: Sprite = [
-  '..kkkk...kkkk..',
-  '.krrrrk.krrrrk.',
-  'krrllrrkrrrrrrk',
-  'krllrrrrrrrrrdk',
-  'krlrrrrrrrrrrdk',
-  'krrrrrrrrrrrrdk',
-  '.krrrrrrrrrrdk.',
-  '..krrrrrrrrdk..',
-  '...krrrrrrdk...',
-  '....krrrrdk....',
-  '.....krrdk.....',
-  '......kdk......',
-  '.......k.......',
+  '.ppp.ppp.',
+  'ppppppppp',
+  'ppppppppp',
+  'ppppppppp',
+  '.ppppppp.',
+  '..ppppp..',
+  '...ppp...',
+  '....p....',
 ];
+export const TREE: Sprite = ['..a..', '.aaa.', '.aaa.', 'aaaaa', 'aaaaa', '..m..', '..m..'];
+export const HOUSE: Sprite = ['...p...', '..ppp..', '.ppppp.', 'ppppppp', '.f.fff.', '.fffaf.', '.fffaf.'];
+export const BIRD: Sprite = ['aa...', '.aaaa', '..aam', '..m..'];
+export const SHORT_HAIR: Sprite = ['.fff.', '.f.f.', '.....', 'ppppp', '.ppp.', '.f.f.'];
+export const LONG_HAIR: Sprite = ['.fff.', 'ff.ff', 'f...f', '.aaa.', 'aaaaa', '.f.f.'];
+const NORTH: Sprite = ['f...f', 'ff..f', 'ff..f', 'f.f.f', 'f..ff', 'f..ff', 'f...f'];
 
-export const SMALL_HEART: Sprite = ['.rr.rr.', 'rllrrrr', 'rlrrrrd', '.rrrrd.', '..rrd..', '...d...'];
-
-const LETTERS: Record<string, Sprite> = {
-  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#'],
-  E: ['#####', '#....', '####.', '#....', '#####'],
-  S: ['.####', '#....', '.###.', '....#', '####.'],
-  W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
-  O: ['.###.', '#...#', '#...#', '#...#', '.###.'],
-};
+export const STITCH = 3;
 
 export type Canvas = CanvasRenderingContext2D;
 
@@ -69,22 +34,53 @@ export function pixel(canvas: Canvas, x: number, y: number, color: string, size 
   canvas.fillRect(Math.round(x), Math.round(y), size, size);
 }
 
-function draw(canvas: Canvas, sprite: Sprite, x: number, y: number, colorOf: (key: string) => string | undefined) {
-  const left = Math.round(x - (sprite[0]?.length ?? 0) / 2);
-  const top = Math.round(y - sprite.length / 2);
+/** Puntada llena: un cuadro con el agujero por donde pasó la aguja. */
+export function fullStitch(canvas: Canvas, x: number, y: number, color: string, colors: Colors) {
+  pixel(canvas, x, y, color, STITCH);
+  pixel(canvas, x + 1, y, colors.background);
+}
+
+export function crossStitch(canvas: Canvas, x: number, y: number, color: string) {
+  for (const [dx, dy] of [
+    [0, 0],
+    [2, 0],
+    [1, 1],
+    [0, 2],
+    [2, 2],
+  ] as const) {
+    pixel(canvas, x + dx, y + dy, color);
+  }
+}
+
+export function colorOf(symbol: string, colors: Colors): string | undefined {
+  const name = SYMBOLS[symbol];
+  return name && colors[name];
+}
+
+/** Borda el dibujo con su centro en (x, y). */
+export function sew(canvas: Canvas, sprite: Sprite, x: number, y: number, colors: Colors) {
+  const left = Math.round(x - ((sprite[0]?.length ?? 0) * STITCH) / 2);
+  const top = Math.round(y - (sprite.length * STITCH) / 2);
   sprite.forEach((row, dy) => {
-    [...row].forEach((key, dx) => {
-      const color = colorOf(key);
-      if (color) pixel(canvas, left + dx, top + dy, color);
+    [...row].forEach((symbol, dx) => {
+      const color = colorOf(symbol, colors);
+      if (color) fullStitch(canvas, left + dx * STITCH, top + dy * STITCH, color, colors);
     });
   });
 }
 
-export function drawHeart(canvas: Canvas, sprite: Sprite, x: number, y: number, isLost = false) {
-  const palette = isLost ? LOST_PALETTE : HEART_PALETTE;
-  draw(canvas, sprite, x, y, (key) => palette[key]);
+/** El mismo dibujo, pero de un píxel por símbolo. */
+export function drawSmall(canvas: Canvas, sprite: Sprite, x: number, y: number, colors: Colors) {
+  sprite.forEach((row, dy) => {
+    [...row].forEach((symbol, dx) => {
+      const color = colorOf(symbol, colors);
+      if (color) pixel(canvas, Math.round(x) + dx, Math.round(y) + dy, color);
+    });
+  });
 }
 
-export function drawLetter(canvas: Canvas, letter: string, x: number, y: number, color: string) {
-  draw(canvas, LETTERS[letter] ?? [], x, y, (key) => (key === '#' ? color : undefined));
+export function drawNorth(canvas: Canvas, x: number, y: number, colors: Colors) {
+  canvas.fillStyle = colors.background;
+  canvas.fillRect(Math.round(x) - 6, Math.round(y) - 7, 13, 15);
+  drawSmall(canvas, NORTH, x - 2, y - 3, colors);
 }

@@ -9,7 +9,7 @@ import { texts, timeAgo } from './texts.ts';
 
 const TOKEN = 'yonder-token';
 
-const scene = new Scene(find<HTMLCanvasElement>('scene'), find('dial'));
+const scene = new Scene(find<HTMLCanvasElement>('scene'), document.querySelectorAll<HTMLElement>('.stage'));
 const form = find<HTMLFormElement>('join-form');
 
 const isIos = 'standalone' in navigator;
@@ -66,7 +66,6 @@ function showPlaces(places: TakenPlace[]) {
 }
 
 fillTexts();
-scene.view.west = texts.west;
 find('open-settings').ariaLabel = texts.settings;
 registerServiceWorker().catch((error) => console.warn('Sin service worker', error));
 

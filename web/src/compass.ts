@@ -50,7 +50,7 @@ export function openCompass(token: string, scene: Scene, onLostPlace: () => void
       stopWatching();
       clearInterval(timer);
       settings.close();
-      Object.assign(scene.view, { isDialVisible: false, isWindowLit: false, isTogether: false });
+      Object.assign(scene.view, { isDialVisible: false, isPartnerOnline: false, isTogether: false });
       onLostPlace();
     },
   });
@@ -83,7 +83,7 @@ export function openCompass(token: string, scene: Scene, onLostPlace: () => void
   function receive(kind: Nudge) {
     const name = partner?.name ?? '';
     toast(kind === 'miss' ? texts.missReceived(name) : texts.askReceived(name));
-    if (kind === 'miss') scene.releaseHearts(24);
+    if (kind === 'miss') scene.sewHeart();
     navigator.vibrate?.([80, 60, 80]);
   }
 
@@ -114,14 +114,14 @@ export function openCompass(token: string, scene: Scene, onLostPlace: () => void
       heading: compass.heading ?? 0,
       bearing,
       bpm: distance === null ? 50 : heartRate(distance),
-      isWindowLit: partner?.online ?? false,
+      isPartnerOnline: partner?.online ?? false,
       isTogether,
     });
 
     setText('partner-name', partner?.name ?? (isConnected ? texts.waiting : texts.connecting));
     setText('partner-status', partnerStatus());
-    setText('distance', isTogether ? texts.together : distance === null ? '' : formatDistance(distance));
-    setText('hint', hint(isTogether ? null : bearing));
+    setText('distance', isTogether ? texts.together : whereabouts(distance, bearing));
+    setText('hint', isTogether ? '' : hint(bearing));
   }
 
   function partnerStatus(): string {
@@ -138,7 +138,7 @@ export function openCompass(token: string, scene: Scene, onLostPlace: () => void
     if (partner && !partner.location) return texts.noLocation;
     if (bearing === null) return '';
     if (compass.needsCalibration) return texts.calibrate;
-    return compass.heading === null ? `${cardinal(bearing)} · ${texts.noCompass}` : cardinal(bearing);
+    return compass.heading === null ? texts.noCompass : '';
   }
 
   async function renderSettings() {
@@ -185,6 +185,10 @@ export function openCompass(token: string, scene: Scene, onLostPlace: () => void
   confirmOnSecondTap(find<HTMLButtonElement>('leave'), () => connection.send({ type: 'leave' }), signal);
 
   render();
+}
+
+function whereabouts(distance: number | null, bearing: number | null): string {
+  return distance === null || bearing === null ? '' : texts.away(formatDistance(distance), cardinal(bearing));
 }
 
 function setText(id: string, text: string) {

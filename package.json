@@ -15,8 +15,7 @@
     "check": "scripts/check.sh"
   },
   "dependencies": {
-    "@fontsource/jersey-10": "^6.0.1",
-    "@fontsource/pixelify-sans": "^6.0.1"
+    "@fontsource/jersey-10": "^6.0.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

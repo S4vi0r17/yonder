@@ -1,9 +1,29 @@
 import { turnBetween } from '../geo.ts';
-import { type Backdrop, createBackdrop } from './backdrop.ts';
-import { BIG_HEART, type Canvas, COLORS, drawHeart, drawLetter, HEART, pixel, SMALL_HEART } from './sprites.ts';
+import {
+  BIG_HEART,
+  BIRD,
+  type Canvas,
+  COLOR_NAMES,
+  type Colors,
+  crossStitch,
+  drawNorth,
+  drawSmall,
+  fullStitch,
+  HEART,
+  HOUSE,
+  LONG_HAIR,
+  LOST_HEART,
+  pixel,
+  SHORT_HAIR,
+  STITCH,
+  sew,
+  TREE,
+} from './sprites.ts';
 
-const LOGICAL_WIDTH = 180;
-const MAX_DIAL_RADIUS = 66;
+const LOGICAL_WIDTH = 144;
+const MAX_RING_RADIUS = 54;
+const SEWN_HEART_LASTS = 6;
+const STITCHES_PER_SECOND = 16;
 const TAU = Math.PI * 2;
 
 interface View {
@@ -12,9 +32,8 @@ interface View {
   /** Rumbo a la pareja; null mientras no se sabe dónde está. */
   bearing: number | null;
   bpm: number;
-  isWindowLit: boolean;
+  isPartnerOnline: boolean;
   isTogether: boolean;
-  west: string;
 }
 
 interface FloatingHeart {
@@ -24,7 +43,15 @@ interface FloatingHeart {
   phase: number;
 }
 
+interface Area {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 const hasReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const isDark = matchMedia('(prefers-color-scheme: dark)');
 
 export class Scene {
   readonly view: View = {
@@ -32,31 +59,35 @@ export class Scene {
     heading: 0,
     bearing: null,
     bpm: 50,
-    isWindowLit: false,
+    isPartnerOnline: false,
     isTogether: false,
-    west: 'W',
   };
 
   private readonly element: HTMLCanvasElement;
-  private readonly dial: HTMLElement;
+  private readonly stages: HTMLElement[];
   private readonly canvas: Canvas;
-  private backdrop: Backdrop = { image: document.createElement('canvas'), stars: [], window: { x: 0, y: 0 } };
+  private colors = readColors();
   private scale = 1;
   private heading = 0;
   private needle = 0;
   private beat = 0;
-  private lastFrame = 0;
+  private time = 0;
+  private sewingSince = Number.NEGATIVE_INFINITY;
   private nextHeartAt = 0;
   private hearts: FloatingHeart[] = [];
 
-  constructor(element: HTMLCanvasElement, dial: HTMLElement) {
+  /** Cada pantalla reserva con un `stage` el espacio de su dibujo. */
+  constructor(element: HTMLCanvasElement, stages: Iterable<HTMLElement>) {
     const canvas = element.getContext('2d');
     if (!canvas) throw new Error('Este navegador no tiene canvas');
     this.element = element;
-    this.dial = dial;
+    this.stages = [...stages];
     this.canvas = canvas;
     new ResizeObserver(() => this.resize()).observe(element);
     this.resize();
+    isDark.addEventListener('change', () => {
+      this.colors = readColors();
+    });
     requestAnimationFrame(this.frame);
   }
 
@@ -72,6 +103,11 @@ export class Scene {
     }
   }
 
+  /** Borda un corazón grande en lugar del mapa, puntada por puntada. */
+  sewHeart() {
+    this.sewingSince = this.time;
+  }
+
   // Cada píxel del dibujo ocupa un número entero de píxeles de la pantalla; si no, se ven desparejos
   private resize() {
     const { clientWidth, clientHeight } = this.element;
@@ -81,19 +117,19 @@ export class Scene {
     this.scale = deviceScale / devicePixelRatio;
     this.element.width = Math.ceil(clientWidth / this.scale);
     this.element.height = Math.ceil(clientHeight / this.scale);
-    this.backdrop = createBackdrop(this.element.width, this.element.height);
   }
 
-  private frame = (time: number) => {
-    const elapsed = Math.min(0.1, (time - this.lastFrame) / 1000);
-    this.lastFrame = time;
-    this.advance(elapsed, time / 1000);
-    this.canvas.drawImage(this.backdrop.image, 0, 0);
-    this.drawStars(time / 1000);
-    this.drawWindow();
-    if (this.view.isDialVisible) this.drawDial();
-    for (const heart of this.hearts) {
-      drawHeart(this.canvas, SMALL_HEART, heart.x + Math.sin(heart.phase + heart.y / 14) * 5, heart.y);
+  private frame = (timestamp: number) => {
+    const time = timestamp / 1000;
+    this.advance(Math.min(0.1, time - this.time), time);
+    this.time = time;
+    this.canvas.fillStyle = this.colors.background;
+    this.canvas.fillRect(0, 0, this.element.width, this.element.height);
+    this.drawBand();
+    const area = this.visibleArea();
+    if (area) this.drawStage(area);
+    for (const { x, y, phase } of this.hearts) {
+      drawSmall(this.canvas, HEART, x + Math.sin(phase + y / 14) * 5, y, this.colors);
     }
     requestAnimationFrame(this.frame);
   };
@@ -114,60 +150,105 @@ export class Scene {
     }
   }
 
-  private drawStars(time: number) {
-    for (const { x, y, phase, isBright } of this.backdrop.stars) {
-      const glow = hasReducedMotion.matches ? 1 : Math.sin(time * 1.4 + phase);
-      if (glow < -0.75) continue;
-      pixel(this.canvas, x, y, isBright ? COLORS.star : COLORS.dimStar);
-      if (!isBright || glow < 0.7) continue;
-      for (const [dx, dy] of [
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0, 1],
-      ] as const) {
-        pixel(this.canvas, x + dx, y + dy, COLORS.dimStar);
-      }
+  private visibleArea(): Area | null {
+    const stage = this.stages.find(({ clientHeight }) => clientHeight > 0);
+    if (!stage) return null;
+    const box = stage.getBoundingClientRect();
+    return {
+      x: Math.round(box.left / this.scale),
+      y: Math.round(box.top / this.scale),
+      width: Math.round(box.width / this.scale),
+      height: Math.round(box.height / this.scale),
+    };
+  }
+
+  private drawStage(area: Area) {
+    const x = area.x + Math.round(area.width / 2);
+    const y = area.y + Math.round(area.height / 2);
+    const sewingFor = this.time - this.sewingSince;
+    if (!this.view.isDialVisible) this.drawCouple(x, y);
+    else if (this.view.isTogether) this.drawSewnHeart(x, y, Number.POSITIVE_INFINITY);
+    else if (sewingFor < SEWN_HEART_LASTS) this.drawSewnHeart(x, y, sewingFor);
+    else this.drawMap(x, y, area);
+  }
+
+  private drawBand() {
+    for (let column = 0; column * STITCH < this.element.width; column++) {
+      const step = column % 6;
+      const x = column * STITCH;
+      crossStitch(this.canvas, x, step < 3 ? 3 + step * 3 : 18 - step * 3, this.colors.accent);
+      if (step === 3) crossStitch(this.canvas, x, 3, this.colors.primary);
     }
   }
 
-  private drawWindow() {
-    const { x, y } = this.backdrop.window;
-    pixel(this.canvas, x, y, this.view.isWindowLit ? COLORS.windowOn : COLORS.windowOff, 5);
-    this.canvas.fillStyle = COLORS.house;
-    this.canvas.fillRect(x + 2, y, 1, 5);
-    this.canvas.fillRect(x, y + 2, 5, 1);
+  private drawCouple(x: number, y: number) {
+    sew(this.canvas, SHORT_HAIR, x - 26, y, this.colors);
+    sew(this.canvas, LONG_HAIR, x + 26, y, this.colors);
+    HEART.forEach((row, dy) => {
+      [...row].forEach((symbol, dx) => {
+        if (symbol === '.' || dx % 2 !== dy % 2) return;
+        crossStitch(this.canvas, x - 10 + dx * STITCH, y - 9 + dy * STITCH, this.colors.primary);
+      });
+    });
   }
 
-  private drawDial() {
-    const canvasBox = this.element.getBoundingClientRect();
-    const box = this.dial.getBoundingClientRect();
-    const centerX = Math.round((box.left + box.width / 2 - canvasBox.left) / this.scale);
-    const centerY = Math.round((box.top + box.height / 2 - canvasBox.top) / this.scale);
-    const radius = Math.floor(Math.min(MAX_DIAL_RADIUS, Math.min(box.width, box.height) / this.scale / 2 - 2));
+  private drawSewnHeart(x: number, y: number, sewingFor: number) {
+    const size = STITCH * 2;
+    let left = hasReducedMotion.matches ? Number.POSITIVE_INFINITY : sewingFor * STITCHES_PER_SECOND;
+    HEART.forEach((row, dy) => {
+      [...row].forEach((symbol, dx) => {
+        if (symbol === '.' || left-- <= 0) return;
+        for (const [ox, oy] of [
+          [0, 0],
+          [STITCH, 0],
+          [0, STITCH],
+          [STITCH, STITCH],
+        ] as const) {
+          const stitchX = x - 21 + dx * size + ox;
+          fullStitch(this.canvas, stitchX, y - 38 + dy * size + oy, this.colors.primary, this.colors);
+        }
+      });
+    });
+    sew(this.canvas, SHORT_HAIR, x - 14, y + 20, this.colors);
+    sew(this.canvas, LONG_HAIR, x + 14, y + 20, this.colors);
+  }
+
+  private drawMap(x: number, y: number, { width, height }: Area) {
+    const radius = Math.floor(Math.min(MAX_RING_RADIUS, width / 2 - 16, height / 2 - 14));
     if (radius < 24) return;
+    this.drawScenery(x, y, radius, width, height);
 
-    this.drawFace(centerX, centerY, radius);
-    this.drawMarks(centerX, centerY, radius);
-    this.drawNeedle(centerX, centerY, radius);
+    for (let angle = 0; angle < 360; angle += 10) {
+      const [dx, dy] = this.at(angle, radius);
+      const color = angle % 30 === 0 ? this.colors.foreground : this.colors.accent;
+      crossStitch(this.canvas, x + dx - 1, y + dy - 1, color);
+    }
+    const [northX, northY] = this.at(0, radius);
+    drawNorth(this.canvas, x + northX, y + northY, this.colors);
+
+    this.drawThread(x, y, radius);
+    sew(this.canvas, SHORT_HAIR, x, y, this.colors);
   }
 
-  private drawFace(centerX: number, centerY: number, radius: number) {
-    for (let y = -radius; y <= radius; y++) {
-      for (const [inset, color] of [
-        [0, COLORS.nearHill],
-        [1, y > 0 ? COLORS.ringShade : COLORS.ring],
-        [4, COLORS.nearHill],
-        [5, COLORS.faceEdge],
-        [8, COLORS.face],
-      ] as const) {
-        const inner = radius - inset;
-        if (Math.abs(y) > inner) continue;
-        // El 0.4 redondea los polos: sin él sobresale un píxel suelto
-        const half = Math.floor(Math.sqrt((inner + 0.4) ** 2 - y ** 2));
-        this.canvas.fillStyle = color;
-        this.canvas.fillRect(centerX - half, centerY + y, half * 2 + 1, 1);
-      }
+  // El paisaje va en las esquinas y se quita antes de estorbar al corazón
+  private drawScenery(x: number, y: number, radius: number, width: number, height: number) {
+    const sideways = width / 2;
+    const upright = Math.min(height / 2 - 10, radius + 12);
+    if (Math.hypot(sideways - 10, upright - 10) < radius + 15) return;
+    sew(this.canvas, TREE, x - sideways, y - upright, this.colors);
+    sew(this.canvas, BIRD, x - sideways + 20, y - upright - 6, this.colors);
+    sew(this.canvas, TREE, x + sideways, y - upright, this.colors);
+    sew(this.canvas, TREE, x - sideways, y + upright, this.colors);
+    sew(this.canvas, HOUSE, x + sideways - 3, y + upright, this.colors);
+    if (this.view.isPartnerOnline) this.drawSmoke(x + sideways + 3, y + upright - 14);
+  }
+
+  // La chimenea echa humo cuando la otra persona tiene la app abierta
+  private drawSmoke(x: number, y: number) {
+    const drift = hasReducedMotion.matches ? 0 : (this.time * 4) % 6;
+    for (let puff = 0; puff < 3; puff++) {
+      const rise = puff * 6 + drift;
+      crossStitch(this.canvas, x + Math.sin(rise / 4) * 2, y - rise, this.colors.muted);
     }
   }
 
@@ -176,34 +257,29 @@ export class Scene {
     return [Math.sin(turn) * distance, -Math.cos(turn) * distance];
   }
 
-  private drawMarks(centerX: number, centerY: number, radius: number) {
-    const marks = radius - 14;
-    for (let angle = 0; angle < 360; angle += 15) {
-      if (angle % 90 === 0) continue;
-      const [x, y] = this.at(angle, marks);
-      pixel(this.canvas, centerX + x, centerY + y, COLORS.faded, angle % 45 === 0 ? 2 : 1);
-    }
-    ['N', 'E', 'S', this.view.west].forEach((letter, index) => {
-      const [x, y] = this.at(index * 90, marks);
-      drawLetter(this.canvas, letter, centerX + x, centerY + y, index === 0 ? COLORS.ring : COLORS.faded);
-    });
-  }
-
-  private drawNeedle(centerX: number, centerY: number, radius: number) {
-    const reach = radius - 30;
+  private drawThread(x: number, y: number, radius: number) {
     const isLost = this.view.bearing === null;
-    for (let step = -reach * 0.5; step <= reach; step++) {
-      const [x, y] = this.at(this.needle, step);
-      const color = step < 0 || isLost ? COLORS.faded : COLORS.cream;
-      pixel(this.canvas, centerX + x - 1, centerY + y - 1, color, 2);
+    const color = isLost ? this.colors.accent : this.colors.primary;
+    const march = hasReducedMotion.matches || isLost ? 0 : (this.time * 6) % 8;
+    for (let step = 14; step < radius - 12; step++) {
+      if ((step - march + 8) % 8 >= 5) continue;
+      const [dx, dy] = this.at(this.needle, step);
+      pixel(this.canvas, x + dx - 1, y + dy - 1, color, 2);
     }
-    pixel(this.canvas, centerX - 3, centerY - 3, COLORS.nearHill, 6);
-    pixel(this.canvas, centerX - 2, centerY - 2, COLORS.ring, 4);
 
+    const [dx, dy] = this.at(this.needle, radius);
+    const heartX = x + Math.round(dx);
+    const heartY = y + Math.round(dy);
+    this.canvas.fillStyle = this.colors.background;
+    this.canvas.fillRect(heartX - 13, heartY - 12, 27, 24);
     // Dos golpes y una pausa, como un corazón
     const isBeating = this.beat < 0.14 || (this.beat > 0.26 && this.beat < 0.4);
-    const sprite = isBeating && !isLost && !hasReducedMotion.matches ? BIG_HEART : HEART;
-    const [x, y] = this.at(this.needle, reach);
-    drawHeart(this.canvas, sprite, centerX + x, centerY + y, isLost);
+    const beating = isBeating && !hasReducedMotion.matches ? BIG_HEART : HEART;
+    sew(this.canvas, isLost ? LOST_HEART : beating, heartX, heartY, this.colors);
   }
+}
+
+function readColors(): Colors {
+  const styles = getComputedStyle(document.documentElement);
+  return Object.fromEntries(COLOR_NAMES.map((name) => [name, styles.getPropertyValue(`--${name}`).trim()])) as Colors;
 }

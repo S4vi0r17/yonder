@@ -26,6 +26,7 @@ Archivos en minúsculas y con guiones. Un booleano se lee como pregunta: `isOnli
 ## Pixel art
 
 - Cada píxel del dibujo ocupa un número entero de píxeles de la pantalla.
+- Los colores salen de los tokens de `web/src/styles.css`, también en el Canvas. Cada uno tiene su valor claro y oscuro.
 - Un dibujo se gira recalculando sus píxeles, nunca con `rotate()`.
 - Los números se leen sin dudar: un 5 no puede parecer un 8.
 - `prefers-reduced-motion` apaga lo que no informa.
