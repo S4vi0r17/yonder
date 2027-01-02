@@ -2,7 +2,7 @@ import './styles.css';
 import { openCompassScreen } from './compass-screen.ts';
 import { joinPair, type TakenPlace } from './connection.ts';
 import { confirmOnSecondTap, fillTexts, find, show, toast } from './dom.ts';
-import { offerInstall } from './install.ts';
+import { isInstalled, isSafari, setUpInstall } from './install.ts';
 import { registerServiceWorker, unsubscribe } from './push.ts';
 import { Scene } from './scene/scene.ts';
 import { startCompass } from './sensors.ts';
@@ -13,14 +13,11 @@ const TOKEN_KEY = 'yonder-token';
 const scene = new Scene(find<HTMLCanvasElement>('scene'), document.querySelectorAll<HTMLElement>('.stage'));
 const form = find<HTMLFormElement>('join-form');
 
-const isIos = 'standalone' in navigator;
-const isInstalled = matchMedia('(display-mode: standalone)').matches;
-
 async function start() {
   await startCompass();
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) enter(token);
-  else show(isIos && !isInstalled ? 'install' : 'join');
+  else show(isSafari && !isInstalled ? 'install' : 'join');
 }
 
 function enter(token: string) {
@@ -72,7 +69,7 @@ function showPlaces(places: TakenPlace[]) {
 }
 
 fillTexts();
-offerInstall();
+setUpInstall();
 find('open-settings').ariaLabel = texts.settings;
 registerServiceWorker().catch((error) => console.warn('Sin service worker', error));
 
