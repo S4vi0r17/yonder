@@ -1,55 +1,35 @@
 # Convenciones
 
-## Idioma
-
-| Qué | Idioma |
-|---|---|
-| Código, archivos, ramas y commits | Inglés |
-| Comentarios, docs, errores del servidor y descripciones de pruebas | Español |
-| Textos de la app | Los dos, en `web/src/texts.ts` |
-
-Archivos en minúsculas y con guiones. Un booleano se lee como pregunta: `isOnline`.
-
 ## Código
 
-- Primero se lee, después se admira: gana la versión simple y corta que se entiende a la primera.
-- El nombre explica. Una función dice qué hace, una variable qué guarda y una constante qué significa el número.
-- Sin abreviaturas, salvo las de Go: el receptor de un método y lo que vive pocas líneas.
-- Una función hace una cosa. Si necesita un comentario para separar sus partes, son varias funciones.
-- Nada para después: ni opciones, ni capas, ni código que hoy nadie usa.
+- Que se entienda a la primera. Entre dos versiones, la más simple.
+- Nombres que expliquen, sin abreviar. En Go valen las cortas de siempre, como el receptor.
+- Cada función hace una sola cosa.
+- No se escribe código «por si acaso».
+- Comentarios solo para lo que no es obvio, en una línea.
+- Tests solo si cuidan una regla o un cálculo importante.
+
+Código, archivos y commits van en inglés. Comentarios y docs, en español. Los textos de la app van en los dos idiomas,
+en `web/src/texts.ts`.
 
 ## Go
 
-- Un paquete, un tema, dentro de `internal/`.
-- Un error se devuelve o se registra, nunca las dos cosas.
-- La interfaz la declara quien la usa.
-- Cada goroutine tiene claro quién la termina. Un mutex dice qué campos protege, y con él tomado no se usa la red.
+- Un error se devuelve o se registra, no las dos cosas.
+- Con un mutex tomado no se usa la red.
 
-## TypeScript
+## Web
 
-- Sin framework: Canvas para el dibujo, HTML para pantallas y formularios.
-- Sin `any` ni `!`. `as`, solo donde el compilador no puede saber.
-- `web/src/geo.ts` es puro. Los sensores y la red quedan fuera, para poder probarlo.
-
-## Pixel art
-
-- Cada píxel del dibujo ocupa un número entero de píxeles de la pantalla.
-- Los colores salen de los tokens de `web/src/styles.css`, también en el Canvas. Cada uno tiene su valor claro y oscuro.
-- Un dibujo se gira recalculando sus píxeles, nunca con `rotate()`.
-- Los números se leen sin dudar: un 5 no puede parecer un 8.
-- `prefers-reduced-motion` apaga lo que no informa.
-
-## Comentarios y pruebas
-
-Un comentario solo dice un porqué que sorprende, en una línea. Si explica qué hace el código, se cambia el nombre.
-Una prueba se queda si protege una regla o un cálculo que puede romperse sin que se note.
-Brújula, GPS y avisos se prueban en la calle, con dos celulares.
+- Sin framework. Canvas para dibujar, HTML para lo demás.
+- Sin `any` ni `!`.
+- Los colores salen de `web/src/styles.css`, también en el Canvas, y cada uno tiene versión clara y oscura.
+- Cada píxel del dibujo ocupa un número entero de píxeles de pantalla. Para girar algo se recalcula, sin `rotate()`.
+- Con `prefers-reduced-motion` se apagan las animaciones de adorno.
 
 ## Commits
 
-`type(scope): subject`, en minúscula y hasta 72 caracteres. Tipos: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`.
-Scope: `api`, `web` o ninguno. Sin atribución de IA.
+`type(scope): subject`, en minúscula, máximo 72 caracteres y sin atribución de IA.
+Tipos: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`. Scope: `api`, `web` o nada.
 
 ## Docs
 
-Cortos, sin emojis ni introducciones. Un tema, un archivo. Lo que no se comprobó se dice: «sin verificar».
+Cortos y al grano. Si algo no se probó, se dice.

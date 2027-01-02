@@ -1,32 +1,27 @@
-# Ponerla en línea
+# Subirla
 
-## Probarla antes
+Necesita HTTPS; sin eso no hay ubicación, brújula ni notificaciones. Usa dos variables:
 
-**Con un Android por USB**, sin subir nada: `bun run dev`, `adb reverse tcp:3200 tcp:3200` y abrir `localhost:3200` en
-el celular. La clave es «desarrollo».
+- `PAIR_KEY`: la clave de los dos, de 8 caracteres o más. Cambiarla no saca a quien ya entró.
+- `PUBLIC_URL`: la dirección de la app, con `https://`. La piden Apple y Google para las notificaciones.
 
-**En Render**, para probar desde cualquier celular:
+## Dokploy
 
-1. New, Web Service, este repo. Runtime Docker, plan Free.
-2. Variables: `PAIR_KEY` y `PUBLIC_URL`, con la dirección `https://….onrender.com` que da Render.
+1. Crear un servicio Compose con este repo, rama `main` y Compose Path `./compose.yaml`.
+2. Poner las dos variables en Environment.
+3. En Domains: servicio `yonder`, puerto `3200`, HTTPS con Let's Encrypt. Sin dominio propio sirve
+   `yonder.<ip>.sslip.io`.
+4. Deploy.
 
-El plan gratis borra el archivo con cada despliegue y al dormirse, tras 15 minutos sin uso: los dos entran de nuevo.
+La pareja queda guardada en el volumen `data`.
 
-Una computadora sirve de segundo celular. En Chrome: DevTools, More tools, Sensors, Location. No tiene brújula, así que
-en ella el norte queda arriba.
+## Render, para probar
 
-## Producción, en Dokploy
+Web Service con este repo, Docker, plan Free y las dos variables. El plan gratis borra todo en cada deploy y al dormirse,
+así que toca volver a entrar.
 
-1. Un servicio Compose con este repo, rama `main` y Compose Path `./compose.yaml`.
-2. En Environment:
+## Probar sin subir nada
 
-   ```sh
-   PUBLIC_URL=https://yonder.<ip-del-servidor>.sslip.io
-   PAIR_KEY=     # la clave de los dos, de 8 caracteres o más
-   ```
+Con un Android por USB: `bun run dev`, `adb reverse tcp:3200 tcp:3200` y abrir `localhost:3200` en el celular.
 
-3. En Domains: servicio `yonder`, puerto `3200`, el host de `PUBLIC_URL` y HTTPS con Let's Encrypt.
-4. Deploy, y abrir `PUBLIC_URL` en los dos celulares.
-
-Sin HTTPS no hay ubicación, brújula ni avisos. Cambiar `PAIR_KEY` no saca a quien ya entró.
-El volumen `data` guarda la pareja y las llaves de los avisos: si se borra, los dos entran de nuevo.
+La computadora sirve de segundo celular. En Chrome, la ubicación se cambia en DevTools, More tools, Sensors.

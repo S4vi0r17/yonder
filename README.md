@@ -5,28 +5,17 @@
 >
 > Romeo and Juliet, acto II, escena II
 
-Una brújula para dos personas. No apunta al norte: apunta a la otra, esté donde esté.
+Una brújula para dos. En vez de apuntar al norte, apunta a la otra persona, esté donde esté.
 
-Cuando una la está mirando, en la pantalla de la otra sale humo de la casita.
+## Correrla
 
-## Si el corazón no gira
-
-El navegador puede estar bloqueando los sensores de movimiento. Brave lo hace siempre: se permiten en Configuración,
-Privacidad y seguridad, Configuración de sitios y Shields, Sensores de movimiento. En Chrome suelen venir permitidos.
-
-## Levantarla
-
-Requiere Go 1.27 y Bun 1.4.
+Con Go 1.27 y Bun 1.4:
 
 ```sh
 bun install
-bun run dev      # localhost:3200, con la clave «desarrollo»
+bun run dev      # localhost:3200, la clave es «desarrollo»
+bun run check    # antes de cada commit
 ```
 
-| Comando         | Qué hace                                             |
-| --------------- | ---------------------------------------------------- |
-| `bun run build` | Un solo binario en `dist/yonder`, con la web adentro |
-| `bun run check` | Formato, lint, tipos y pruebas                       |
-| `bun run fmt`   | Formatea todo                                        |
-
-[Cómo funciona](docs/architecture.md) · [Ponerla en línea](docs/deploy.md) · [Decisiones](docs/decisions.md) · [Convenciones](docs/conventions.md)
+[Cómo funciona](docs/architecture.md) · [Subirla](docs/deploy.md) · [Decisiones](docs/decisions.md) ·
+[Convenciones](docs/conventions.md) · [Pendiente](docs/roadmap.md)

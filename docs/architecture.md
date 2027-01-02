@@ -1,53 +1,50 @@
-# Arquitectura
+# Cómo funciona
 
 ```mermaid
 flowchart LR
-  A[Celular 1] <-->|WebSocket| S[Binario de Go]
+  A[Celular 1] <-->|WebSocket| S[Servidor]
   B[Celular 2] <-->|WebSocket| S
   S --> D[(yonder.json)]
-  S -->|app cerrada| P[Servicio push] --> B
+  S -->|app cerrada| P[Push] --> B
 ```
 
-Cada celular manda su ubicación y recibe la del otro. El rumbo se calcula en el celular, con su propia brújula.
+Cada celular manda su ubicación y recibe la del otro. Con las dos calcula hacia dónde apuntar. El servidor guarda a la
+pareja en un archivo.
 
-| Carpeta | Qué hace |
-|---|---|
-| `api/internal/pair` | Los dos lugares, la clave y el archivo |
-| `api/internal/server` | HTTP y conexiones en vivo |
-| `api/internal/push` | Notificaciones |
-| `api/internal/web` | La web compilada, dentro del binario |
-| `web/src/scene` | El dibujo en Canvas |
-| `web/src` | Sensores, conexión, pantallas y textos en español e inglés |
+- `api/internal/pair`: la pareja, la clave y el archivo
+- `api/internal/server`: HTTP y WebSocket
+- `api/internal/push`: notificaciones
+- `web/src`: pantallas, sensores y conexión
+- `web/src/scene`: el dibujo
 
 ## Entrar
 
-`POST /api/join` con `name`, `key`, `look` (el personaje: `short` o `long`) y, para reemplazar a alguien, `replace` con su número de lugar.
-Devuelve un token que identifica al celular. Con los dos lugares ocupados responde 409 y quiénes son.
-Tras 20 claves malas en 15 minutos, nadie entra hasta que pase ese tiempo.
+`POST /api/join` recibe `name`, `key`, `look` (`short` o `long`) y devuelve un token. Si ya hay dos personas responde
+409 con sus nombres, y `replace` dice a cuál reemplazar. Con 20 claves malas se bloquea 15 minutos.
 
 ## Mensajes
 
-Por `/api/ws`. El primero es siempre `hello` con el token.
+Van por `/api/ws`. El primero es `hello`, con el token.
 
-| Del celular | Qué hace |
+| El celular manda | |
 |---|---|
-| `location` | Guarda la última ubicación |
-| `hide` | La borra |
-| `miss`, `ask` | «Te extraño» y «¿dónde estás?» |
-| `push` | Guarda a dónde mandar los avisos |
-| `leave` | Libera el lugar |
+| `location` | Su ubicación |
+| `hide` | Que borren su ubicación |
+| `miss`, `ask` | «Te extraño», «¿Dónde estás?» |
+| `push` | A dónde mandarle notificaciones |
+| `leave` | Que deja su lugar |
 
-| Del servidor | Cuándo |
+| El servidor manda | |
 |---|---|
-| `state` | Cambió algo de la otra persona |
-| `nudge` | Llegó un `miss` o un `ask` |
-| `delivered` | A dónde llegó el que mandó: `screen`, `push` o `nowhere` |
-| `lostPlace` | Ese celular ya no tiene lugar y debe entrar de nuevo |
+| `state` | Cómo está la otra persona |
+| `nudge` | Un `miss` o un `ask` que le mandaron |
+| `delivered` | Si el suyo llegó: `screen`, `push` o `nowhere` |
+| `lostPlace` | Que perdió su lugar y debe entrar de nuevo |
 
-Con la app oculta, el celular se desconecta: así el
-servidor sabe que toca mandar una notificación.
+Al esconder la app, el celular se desconecta. Así el servidor sabe que debe mandar una notificación.
 
 ## Límites
 
-- Con la app cerrada no se actualiza la ubicación: una web no puede.
-- La aguja usa el norte magnético del celular y el rumbo, el geográfico. La diferencia depende del lugar.
+- Con la app cerrada no se actualiza la ubicación.
+- El celular usa el norte magnético, así que puede desviarse unos grados según el lugar.
+- Brave bloquea los sensores de movimiento y el corazón no gira. Se permiten en la configuración de sitios.
