@@ -26,7 +26,7 @@ interface MapState {
 
 export function drawMap(fabric: Fabric, area: Area, state: MapState) {
   const { centerX, centerY, width, height } = area;
-  const radius = Math.floor(Math.min(MAX_RADIUS, width / 2 - 16, height / 2 - 14));
+  const radius = Math.floor(Math.min(MAX_RADIUS, width / 2 - 16, height / 2 - 18));
   if (radius < MIN_RADIUS) return;
 
   const pointAt = (angle: number, distance: number): [number, number] => {
@@ -45,15 +45,16 @@ type PointAt = (angle: number, distance: number) => [number, number];
 
 // El paisaje va en las esquinas y se quita antes de estorbar al corazón
 function drawScenery(fabric: Fabric, { centerX, centerY, width, height }: Area, radius: number, state: MapState) {
-  const sideways = width / 2;
+  const treeX = width / 2 - 7;
+  const houseX = width / 2 - 10;
   const upright = Math.min(height / 2 - 10, radius + 12);
-  if (Math.hypot(sideways - 10, upright - 10) < radius + 15) return;
-  sew(fabric, TREE, centerX - sideways, centerY - upright);
-  sew(fabric, BIRD, centerX - sideways + 20, centerY - upright - 6);
-  sew(fabric, TREE, centerX + sideways, centerY - upright);
-  sew(fabric, TREE, centerX - sideways, centerY + upright);
-  sew(fabric, HOUSE, centerX + sideways - 3, centerY + upright);
-  if (state.isPartnerOnline) drawSmoke(fabric, centerX + sideways + 3, centerY + upright - 14, state.time);
+  if (Math.hypot(houseX - 10, upright - 10) < radius + 12) return;
+  sew(fabric, TREE, centerX - treeX, centerY - upright);
+  sew(fabric, BIRD, centerX - treeX + 20, centerY - upright - 6);
+  sew(fabric, TREE, centerX + treeX, centerY - upright);
+  sew(fabric, TREE, centerX - treeX, centerY + upright);
+  sew(fabric, HOUSE, centerX + houseX, centerY + upright);
+  if (state.isPartnerOnline) drawSmoke(fabric, centerX + houseX + 6, centerY + upright - 14, state.time);
 }
 
 function drawSmoke(fabric: Fabric, x: number, y: number, time: number) {
