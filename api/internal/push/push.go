@@ -1,4 +1,3 @@
-// Package push envía las notificaciones que llegan con la app cerrada.
 package push
 
 import (

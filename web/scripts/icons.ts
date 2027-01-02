@@ -1,6 +1,6 @@
-// Genera los iconos de la app desde el mismo corazón que dibuja la brújula: bun icons
 import { crc32, deflateSync } from 'node:zlib';
-import { HEART, STITCH } from '../src/scene/sprites.ts';
+import { HEART } from '../src/scene/sprites.ts';
+import { STITCH } from '../src/scene/stitch.ts';
 
 type Color = [number, number, number, number];
 

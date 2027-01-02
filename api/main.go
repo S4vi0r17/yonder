@@ -1,4 +1,3 @@
-// Yonder: una brújula para dos personas que apunta de una a la otra.
 package main
 
 import (

@@ -10,52 +10,13 @@ import (
 	"sync"
 	"time"
 
-	webpush "github.com/SherClockHolmes/webpush-go"
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 
 	"yonder/internal/pair"
-	"yonder/internal/push"
 )
 
-const (
-	helloTimeout  = 10 * time.Second
-	pingInterval  = 25 * time.Second
-	writeTimeout  = 10 * time.Second
-	nudgeCooldown = 4 * time.Second
-)
-
-type incoming struct {
-	Type         string                `json:"type"`
-	Token        string                `json:"token"`
-	Lat          float64               `json:"lat"`
-	Lon          float64               `json:"lon"`
-	Accuracy     float64               `json:"accuracy"`
-	Subscription *webpush.Subscription `json:"subscription"`
-}
-
-type partnerView struct {
-	Name     string         `json:"name"`
-	Look     pair.Look      `json:"look"`
-	Online   bool           `json:"online"`
-	SeenAt   int64          `json:"seenAt"`
-	Location *pair.Location `json:"location"`
-}
-
-type outgoing struct {
-	Type     string       `json:"type"`
-	VAPIDKey string       `json:"vapidKey,omitempty"`
-	Look     pair.Look    `json:"look,omitempty"`
-	Partner  *partnerView `json:"partner,omitempty"`
-	Kind     string       `json:"kind,omitempty"`
-	To       string       `json:"to,omitempty"`
-}
-
-type client struct {
-	token  string
-	conn   *websocket.Conn
-	outbox chan outgoing
-}
+const helloTimeout = 10 * time.Second
 
 type hub struct {
 	pair     *pair.Pair
@@ -115,17 +76,7 @@ func (h *hub) readHello(ctx context.Context, conn *websocket.Conn) (*client, err
 	if hello.Type != "hello" || !h.pair.Authenticate(hello.Token) {
 		return nil, pair.ErrUnknown
 	}
-	return &client{token: hello.Token, conn: conn, outbox: make(chan outgoing, 16)}, nil
-}
-
-// Va como mensaje y no como código de cierre: el proxy de Render se queda con el código.
-func dismiss(conn *websocket.Conn) {
-	ctx, cancel := context.WithTimeout(context.Background(), writeTimeout)
-	defer cancel()
-	if err := wsjson.Write(ctx, conn, outgoing{Type: "lostPlace"}); err != nil {
-		return
-	}
-	conn.Close(websocket.StatusNormalClosure, "")
+	return newClient(hello.Token, conn), nil
 }
 
 func (h *hub) add(c *client) bool {
@@ -164,39 +115,6 @@ func (h *hub) close() {
 func (h *hub) saveLastSeen(c *client) {
 	if err := h.pair.MarkSeen(c.token); err != nil && !errors.Is(err, pair.ErrUnknown) {
 		slog.Error("no se pudo guardar la última conexión", "error", err)
-	}
-}
-
-// Los mensajes pasan por outbox para que un celular lento no detenga al resto.
-func (c *client) write(ctx context.Context) {
-	ping := time.NewTicker(pingInterval)
-	defer ping.Stop()
-	for {
-		var err error
-		select {
-		case <-ctx.Done():
-			return
-		case message := <-c.outbox:
-			writeCtx, cancel := context.WithTimeout(ctx, writeTimeout)
-			err = wsjson.Write(writeCtx, c.conn, message)
-			cancel()
-		case <-ping.C:
-			pingCtx, cancel := context.WithTimeout(ctx, writeTimeout)
-			err = c.conn.Ping(pingCtx)
-			cancel()
-		}
-		if err != nil {
-			return
-		}
-	}
-}
-
-func (c *client) send(message outgoing) {
-	select {
-	case c.outbox <- message:
-	default:
-		// Un celular que no lee se desconecta; al volver recibe el estado completo.
-		c.conn.CloseNow()
 	}
 }
 
@@ -286,62 +204,4 @@ func (h *hub) isOnline(tokenHash string) bool {
 		}
 	}
 	return false
-}
-
-func (h *hub) nudge(ctx context.Context, c *client, kind string) error {
-	me, partner, err := h.pair.Both(c.token)
-	if err != nil {
-		return err
-	}
-	if partner == nil || !h.canNudge(me.TokenHash) {
-		return nil
-	}
-
-	to := "nowhere"
-	if h.showOnScreen(partner.TokenHash, kind) {
-		to = "screen"
-	} else if partner.Push != nil && h.notify(ctx, partner.Push, push.Message{Kind: kind, From: me.Name}) {
-		to = "push"
-	}
-	c.send(outgoing{Type: "delivered", Kind: kind, To: to})
-	return nil
-}
-
-func (h *hub) notify(ctx context.Context, subscription *webpush.Subscription, message push.Message) (sent bool) {
-	ctx, cancel := context.WithTimeout(ctx, writeTimeout)
-	defer cancel()
-	err := h.notifier.Send(ctx, subscription, message)
-	if err == nil {
-		return true
-	}
-	slog.Warn("no se pudo enviar el aviso", "error", err)
-	if errors.Is(err, push.ErrExpired) {
-		if err := h.pair.ForgetPush(subscription.Endpoint); err != nil {
-			slog.Error("no se pudo borrar la suscripción vencida", "error", err)
-		}
-	}
-	return false
-}
-
-func (h *hub) canNudge(tokenHash string) bool {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	if time.Since(h.nudgedAt[tokenHash]) < nudgeCooldown {
-		return false
-	}
-	h.nudgedAt[tokenHash] = time.Now()
-	return true
-}
-
-func (h *hub) showOnScreen(tokenHash, kind string) bool {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	shown := false
-	for c := range h.clients {
-		if pair.HashToken(c.token) == tokenHash {
-			c.send(outgoing{Type: "nudge", Kind: kind})
-			shown = true
-		}
-	}
-	return shown
 }

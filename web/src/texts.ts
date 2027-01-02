@@ -18,8 +18,8 @@ const es = {
   join: 'Entrar',
   fullTitle: 'Ya hay 2 corazones',
   fullText: '¿Cambiaste de celular? Reemplaza el tuyo.',
-  remove: 'Reemplazar',
-  confirmRemove: '¿Seguro?',
+  replace: 'Reemplazar',
+  confirm: '¿Seguro?',
   back: 'Volver',
   miss: 'Te extraño',
   ask: '¿Dónde estás?',
@@ -33,8 +33,8 @@ const es = {
   enablePush: 'Activar notificaciones',
   pushOn: 'Notificaciones activadas',
   pushBlocked: 'Notificaciones bloqueadas en el celular',
-  hide: 'Ocultar mi ubicación',
-  share: 'Mostrar mi ubicación',
+  hideLocation: 'Ocultar mi ubicación',
+  showLocation: 'Mostrar mi ubicación',
   leave: 'Cerrar sesión',
   leaveNote: 'Tu lugar queda libre. Vuelves con la clave.',
   waiting: 'Esperando a tu otra mitad…',
@@ -90,8 +90,8 @@ const en: typeof es = {
   join: 'Enter',
   fullTitle: 'There are already 2 hearts',
   fullText: 'New phone? Replace your old one.',
-  remove: 'Replace',
-  confirmRemove: 'Are you sure?',
+  replace: 'Replace',
+  confirm: 'Are you sure?',
   back: 'Back',
   miss: 'I miss you',
   ask: 'Where are you?',
@@ -105,8 +105,8 @@ const en: typeof es = {
   enablePush: 'Turn on notifications',
   pushOn: 'Notifications are on',
   pushBlocked: 'Notifications are blocked on this phone',
-  hide: 'Hide my location',
-  share: 'Show my location',
+  hideLocation: 'Hide my location',
+  showLocation: 'Show my location',
   leave: 'Sign out',
   leaveNote: 'Your place opens up. Come back with the key.',
   waiting: 'Waiting for your other half…',
@@ -144,29 +144,5 @@ const en: typeof es = {
 
 export const LANGUAGE_KEY = 'yonder-language';
 
-const language = localStorage.getItem(LANGUAGE_KEY) ?? navigator.language;
+export const language = localStorage.getItem(LANGUAGE_KEY) ?? navigator.language;
 export const texts = language.startsWith('es') ? es : en;
-
-const MINUTE = 60_000;
-const relative = new Intl.RelativeTimeFormat(texts.lang, { numeric: 'auto' });
-
-export function timeAgo(at: number): string {
-  const minutes = Math.round((Date.now() - at) / MINUTE);
-  if (minutes < 1) return texts.justNow;
-  if (minutes < 60) return relative.format(-minutes, 'minute');
-  if (minutes < 60 * 24) return relative.format(-Math.round(minutes / 60), 'hour');
-  return relative.format(-Math.round(minutes / 60 / 24), 'day');
-}
-
-export function formatDistance(meters: number): string {
-  const isKilometers = meters >= 1000;
-  return new Intl.NumberFormat(language, {
-    style: 'unit',
-    unit: isKilometers ? 'kilometer' : 'meter',
-    maximumFractionDigits: isKilometers && meters < 100_000 ? 1 : 0,
-  }).format(isKilometers ? meters / 1000 : meters);
-}
-
-export function cardinal(bearing: number): string {
-  return texts.cardinals[Math.round(bearing / 45) % 8] ?? '';
-}

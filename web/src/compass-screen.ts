@@ -1,11 +1,14 @@
+import { compass } from './compass.ts';
 import { Connection, type Incoming, type Location, type Nudge, type Partner } from './connection.ts';
-import { find, toast } from './dom.ts';
+import { find } from './dom.ts';
+import { cardinal, formatDistance, timeAgo } from './format.ts';
 import { areTogether, bearingBetween, distanceBetween, heartRate } from './geo.ts';
+import { watchLocation } from './location.ts';
 import { currentSubscription, subscribe } from './push.ts';
 import type { Scene } from './scene/scene.ts';
-import { compass, watchLocation } from './sensors.ts';
 import { closeSettings, setUpSessionSettings } from './settings.ts';
-import { cardinal, formatDistance, texts, timeAgo } from './texts.ts';
+import { texts } from './texts.ts';
+import { toast } from './toast.ts';
 
 const HIDDEN_KEY = 'yonder-hidden';
 const SHARE_INTERVAL = 5000;
@@ -81,7 +84,7 @@ export function openCompassScreen(token: string, scene: Scene, onLostPlace: () =
     stopWatchingLocation();
     clearInterval(renderTimer);
     closeSettings();
-    Object.assign(scene.view, { isDialVisible: false, isPartnerOnline: false, isTogether: false });
+    Object.assign(scene.view, { isMapVisible: false, isPartnerOnline: false, isTogether: false });
   }
 
   function receive(message: Incoming) {
@@ -153,7 +156,7 @@ export function openCompassScreen(token: string, scene: Scene, onLostPlace: () =
     const sight = sightBetween(myLocation, partner?.location ?? null);
 
     Object.assign(scene.view, {
-      isDialVisible: true,
+      isMapVisible: true,
       heading: compass.heading ?? 0,
       bearing: sight?.bearing ?? null,
       bpm: sight ? heartRate(sight.distance) : SEARCHING_BPM,

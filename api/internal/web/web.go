@@ -1,4 +1,3 @@
-// Package web lleva dentro del binario el frontend compilado.
 package web
 
 import (

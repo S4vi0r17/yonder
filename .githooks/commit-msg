@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# El formato está en docs/conventions.md
 subject=$(head -n 1 "$1")
 case "$subject" in Merge\ * | Revert\ * | fixup!\ *) exit 0 ;; esac
 

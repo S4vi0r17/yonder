@@ -4,9 +4,9 @@
 
 - Que se entienda a la primera. Entre dos versiones, la más simple.
 - Nombres que expliquen, sin abreviar. En Go valen las cortas de siempre, como el receptor.
-- Cada función hace una sola cosa.
+- Cada archivo y cada función hacen una sola cosa, la que dice su nombre.
 - No se escribe código «por si acaso».
-- Comentarios solo para lo que no es obvio, en una línea.
+- Comentarios solo para lo que no es obvio, en una línea y junto al código. Nunca de encabezado del archivo.
 - Tests solo si cuidan una regla o un cálculo importante.
 
 Código, archivos y commits van en inglés. Comentarios y docs, en español. Los textos de la app van en los dos idiomas,

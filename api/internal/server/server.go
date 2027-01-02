@@ -1,12 +1,8 @@
-// Package server atiende la web, la entrada a la pareja y la conexión en vivo.
 package server
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"io/fs"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -34,57 +30,10 @@ func New(p *pair.Pair, notifier Notifier, web fs.FS) *Server {
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
-	mux.HandleFunc("POST /api/join", hub.join)
+	mux.HandleFunc("POST /api/join", handleJoin(p, hub.refresh))
 	mux.HandleFunc("GET /api/ws", hub.connect)
 	mux.Handle("GET /", serveWeb(web))
 	return &Server{Handler: withSecurityHeaders(mux), hub: hub}
-}
-
-type takenPlace struct {
-	ID     int    `json:"id"`
-	Name   string `json:"name"`
-	SeenAt int64  `json:"seenAt"`
-}
-
-func (h *hub) join(w http.ResponseWriter, r *http.Request) {
-	var request pair.JoinRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&request); err != nil {
-		respond(w, http.StatusBadRequest, map[string]any{"error": "invalid"})
-		return
-	}
-
-	token, err := h.pair.Join(request)
-	switch {
-	case errors.Is(err, pair.ErrWrongKey):
-		respond(w, http.StatusUnauthorized, map[string]any{"error": "wrongKey"})
-	case errors.Is(err, pair.ErrLocked):
-		respond(w, http.StatusTooManyRequests, map[string]any{"error": "locked"})
-	case errors.Is(err, pair.ErrBadName):
-		respond(w, http.StatusBadRequest, map[string]any{"error": "badName"})
-	case errors.Is(err, pair.ErrBadLook):
-		respond(w, http.StatusBadRequest, map[string]any{"error": "invalid"})
-	case errors.Is(err, pair.ErrFull):
-		places := []takenPlace{}
-		for _, heart := range h.pair.Hearts() {
-			places = append(places, takenPlace{ID: heart.ID, Name: heart.Name, SeenAt: heart.SeenAt})
-		}
-		respond(w, http.StatusConflict, map[string]any{"error": "full", "hearts": places})
-	case err != nil:
-		slog.Error("no se pudo guardar la pareja", "error", err)
-		respond(w, http.StatusInternalServerError, map[string]any{"error": "server"})
-	default:
-		h.refresh()
-		respond(w, http.StatusCreated, map[string]any{"token": token})
-	}
-}
-
-func respond(w http.ResponseWriter, status int, body any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(body); err != nil {
-		slog.Warn("respuesta cortada", "error", err)
-	}
 }
 
 func serveWeb(web fs.FS) http.Handler {

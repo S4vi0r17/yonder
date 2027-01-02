@@ -12,6 +12,7 @@ interface SessionActions {
 const dialog = find<HTMLDialogElement>('settings');
 
 export function setUpSettings() {
+  find('open-settings').ariaLabel = texts.settings;
   find('open-settings').addEventListener('click', () => dialog.showModal());
   find('close-settings').addEventListener('click', closeSettings);
 }
@@ -45,7 +46,7 @@ function showSessionSettings(isVisible: boolean) {
 }
 
 async function render(isHidden: boolean) {
-  find('toggle-sharing').textContent = isHidden ? texts.share : texts.hide;
+  find('toggle-sharing').textContent = isHidden ? texts.showLocation : texts.hideLocation;
   const push = await pushState();
   const pushButton = find<HTMLButtonElement>('enable-push');
   pushButton.hidden = push === 'unsupported';

@@ -1,4 +1,3 @@
-# Producción en Dokploy. Las variables van en su pestaña Environment, nunca en el repo
 services:
   yonder:
     build: .

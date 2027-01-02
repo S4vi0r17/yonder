@@ -10,9 +10,9 @@ import (
 )
 
 type savedPair struct {
-	Hearts       []Heart `json:"hearts"`
-	VAPIDPublic  string  `json:"vapidPublic"`
-	VAPIDPrivate string  `json:"vapidPrivate"`
+	People       []Person `json:"people"`
+	VAPIDPublic  string   `json:"vapidPublic"`
+	VAPIDPrivate string   `json:"vapidPrivate"`
 }
 
 func load(path string) (savedPair, error) {

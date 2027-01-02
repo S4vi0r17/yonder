@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Lo que debe estar en verde antes de subir. Los dos lados corren a la vez.
 cd "$(dirname "$0")/.." || exit 1
 
 api() { cd api && [ -z "$(gofmt -l .)" ] && go vet ./... && go test -race ./...; }

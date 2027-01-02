@@ -1,4 +1,3 @@
-// Package pair guarda a las dos personas: quiénes son y dónde se las vio por última vez.
 package pair
 
 import (
@@ -17,7 +16,7 @@ import (
 )
 
 const (
-	maxHearts     = 2
+	maxPeople     = 2
 	maxNameLength = 20
 	maxFailures   = 20
 	failureWindow = 15 * time.Minute
@@ -28,46 +27,9 @@ var (
 	ErrLocked   = errors.New("demasiados intentos, espera unos minutos")
 	ErrBadName  = errors.New("el nombre debe tener entre 1 y 20 letras")
 	ErrBadLook  = errors.New("ese personaje no existe")
-	ErrFull     = errors.New("ya hay dos corazones conectados")
-	ErrUnknown  = errors.New("este corazón ya no está en la pareja")
+	ErrFull     = errors.New("ya hay dos personas conectadas")
+	ErrUnknown  = errors.New("esta persona ya no está en la pareja")
 )
-
-type Location struct {
-	Lat      float64 `json:"lat"`
-	Lon      float64 `json:"lon"`
-	Accuracy float64 `json:"accuracy"`
-	At       int64   `json:"at"` // milisegundos, como Date.nowMillis()
-}
-
-func (l Location) Valid() bool {
-	return l.Lat >= -90 && l.Lat <= 90 && l.Lon >= -180 && l.Lon <= 180 && l.Accuracy >= 0
-}
-
-// Look es el personaje que cada quien elige para el mapa.
-type Look string
-
-const (
-	ShortHair Look = "short"
-	LongHair  Look = "long"
-)
-
-type JoinRequest struct {
-	Key  string `json:"key"`
-	Name string `json:"name"`
-	Look Look   `json:"look"`
-	// El lugar de quien se va; cero si no reemplaza a nadie.
-	Replace int `json:"replace"`
-}
-
-type Heart struct {
-	ID        int                   `json:"id"`
-	Name      string                `json:"name"`
-	Look      Look                  `json:"look"`
-	TokenHash string                `json:"tokenHash"`
-	SeenAt    int64                 `json:"seenAt"`
-	Location  *Location             `json:"location,omitempty"`
-	Push      *webpush.Subscription `json:"push,omitempty"`
-}
 
 type Pair struct {
 	key  string
@@ -118,17 +80,17 @@ func (p *Pair) Join(request JoinRequest) (string, error) {
 		return "", ErrBadLook
 	}
 
-	hearts := slices.DeleteFunc(slices.Clone(p.saved.Hearts), func(h Heart) bool { return h.ID == request.Replace })
-	if len(hearts) >= maxHearts {
+	people := slices.DeleteFunc(slices.Clone(p.saved.People), func(person Person) bool { return person.ID == request.Replace })
+	if len(people) >= maxPeople {
 		return "", ErrFull
 	}
 	token := rand.Text()
-	hearts = append(hearts, Heart{ID: freePlace(hearts), Name: name, Look: request.Look, TokenHash: HashToken(token), SeenAt: nowMillis()})
-	return token, p.commit(hearts)
+	people = append(people, Person{ID: freePlace(people), Name: name, Look: request.Look, TokenHash: HashToken(token), SeenAt: nowMillis()})
+	return token, p.commit(people)
 }
 
-func freePlace(hearts []Heart) int {
-	if len(hearts) > 0 && hearts[0].ID == 1 {
+func freePlace(people []Person) int {
+	if len(people) > 0 && people[0].ID == 1 {
 		return 2
 	}
 	return 1
@@ -149,29 +111,29 @@ func (p *Pair) checkKey(key string) error {
 	return nil
 }
 
-func (p *Pair) Hearts() []Heart {
+func (p *Pair) People() []Person {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return slices.Clone(p.saved.Hearts)
+	return slices.Clone(p.saved.People)
 }
 
 func (p *Pair) Authenticate(token string) bool {
 	tokenHash := HashToken(token)
-	return slices.ContainsFunc(p.Hearts(), func(h Heart) bool { return h.TokenHash == tokenHash })
+	return slices.ContainsFunc(p.People(), func(person Person) bool { return person.TokenHash == tokenHash })
 }
 
 // Both devuelve a quien tiene el token y a su pareja, si ya llegó.
-func (p *Pair) Both(token string) (me Heart, partner *Heart, err error) {
+func (p *Pair) Both(token string) (me Person, partner *Person, err error) {
 	tokenHash, found := HashToken(token), false
-	for _, h := range p.Hearts() {
-		if h.TokenHash == tokenHash {
-			me, found = h, true
+	for _, person := range p.People() {
+		if person.TokenHash == tokenHash {
+			me, found = person, true
 		} else {
-			partner = &h
+			partner = &person
 		}
 	}
 	if !found {
-		return Heart{}, nil, ErrUnknown
+		return Person{}, nil, ErrUnknown
 	}
 	return me, partner, nil
 }
@@ -180,60 +142,60 @@ func (p *Pair) Leave(token string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	tokenHash := HashToken(token)
-	return p.commit(slices.DeleteFunc(slices.Clone(p.saved.Hearts), func(h Heart) bool {
-		return h.TokenHash == tokenHash
+	return p.commit(slices.DeleteFunc(slices.Clone(p.saved.People), func(person Person) bool {
+		return person.TokenHash == tokenHash
 	}))
 }
 
 func (p *Pair) MarkSeen(token string) error {
-	return p.update(token, func(*Heart) {})
+	return p.update(token, func(*Person) {})
 }
 
 // SetLocation guarda solo la última ubicación; con nil la borra.
 func (p *Pair) SetLocation(token string, location *Location) error {
-	return p.update(token, func(h *Heart) {
+	return p.update(token, func(person *Person) {
 		if location != nil {
 			location.At = nowMillis()
 		}
-		h.Location = location
+		person.Location = location
 	})
 }
 
 func (p *Pair) SetPush(token string, subscription *webpush.Subscription) error {
-	return p.update(token, func(h *Heart) { h.Push = subscription })
+	return p.update(token, func(person *Person) { person.Push = subscription })
 }
 
 // ForgetPush borra una suscripción vencida, salvo que el celular ya haya mandado otra.
 func (p *Pair) ForgetPush(endpoint string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	hearts := slices.Clone(p.saved.Hearts)
-	for i := range hearts {
-		if hearts[i].Push != nil && hearts[i].Push.Endpoint == endpoint {
-			hearts[i].Push = nil
+	people := slices.Clone(p.saved.People)
+	for i := range people {
+		if people[i].Push != nil && people[i].Push.Endpoint == endpoint {
+			people[i].Push = nil
 		}
 	}
-	return p.commit(hearts)
+	return p.commit(people)
 }
 
-func (p *Pair) update(token string, change func(*Heart)) error {
+func (p *Pair) update(token string, change func(*Person)) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	tokenHash := HashToken(token)
-	hearts := slices.Clone(p.saved.Hearts)
-	i := slices.IndexFunc(hearts, func(h Heart) bool { return h.TokenHash == tokenHash })
+	people := slices.Clone(p.saved.People)
+	i := slices.IndexFunc(people, func(person Person) bool { return person.TokenHash == tokenHash })
 	if i < 0 {
 		return ErrUnknown
 	}
-	hearts[i].SeenAt = nowMillis()
-	change(&hearts[i])
-	return p.commit(hearts)
+	people[i].SeenAt = nowMillis()
+	change(&people[i])
+	return p.commit(people)
 }
 
 // Se llama con mu tomado. La memoria cambia solo si el disco aceptó el cambio.
-func (p *Pair) commit(hearts []Heart) error {
+func (p *Pair) commit(people []Person) error {
 	next := p.saved
-	next.Hearts = hearts
+	next.People = people
 	if err := save(p.path, next); err != nil {
 		return err
 	}
