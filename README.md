@@ -7,6 +7,8 @@
 
 Una brújula para dos. En vez de apuntar al norte, apunta a la otra persona, esté donde esté.
 
+![Inicio, brújula y un «te extraño»](docs/design/screens.png)
+
 ## Correrla
 
 Con Go 1.27 y Bun 1.4:
