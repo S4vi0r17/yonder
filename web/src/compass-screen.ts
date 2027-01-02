@@ -4,7 +4,7 @@ import { areTogether, bearingBetween, distanceBetween, heartRate } from './geo.t
 import { currentSubscription, subscribe } from './push.ts';
 import type { Scene } from './scene/scene.ts';
 import { compass, watchLocation } from './sensors.ts';
-import { closeSettings, setUpSettings } from './settings.ts';
+import { closeSettings, setUpSessionSettings } from './settings.ts';
 import { cardinal, formatDistance, texts, timeAgo } from './texts.ts';
 
 const HIDDEN_KEY = 'yonder-hidden';
@@ -65,7 +65,7 @@ export function openCompassScreen(token: string, scene: Scene, onLostPlace: () =
 
   find('miss').addEventListener('click', () => sendNudge('miss'), { signal });
   find('ask').addEventListener('click', () => sendNudge('ask'), { signal });
-  setUpSettings(
+  setUpSessionSettings(
     {
       isHidden: () => isHidden,
       enablePush,

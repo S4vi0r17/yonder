@@ -7,6 +7,7 @@ import { setUpLanguage } from './language.ts';
 import { registerServiceWorker, unsubscribe } from './push.ts';
 import { Scene } from './scene/scene.ts';
 import { startCompass } from './sensors.ts';
+import { setUpSettings } from './settings.ts';
 import { texts, timeAgo } from './texts.ts';
 import { setUpTheme } from './theme.ts';
 
@@ -78,6 +79,7 @@ function toggleKey() {
 }
 
 fillTexts();
+setUpSettings();
 setUpInstall();
 setUpLanguage();
 setUpTheme(() => scene.readColors());

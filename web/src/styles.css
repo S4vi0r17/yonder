@@ -435,6 +435,10 @@ dialog[open] {
   gap: 1rem;
 }
 
+.session {
+  display: contents;
+}
+
 dialog::backdrop {
   background: oklch(0.2 0.07 350 / 0.6);
 }
