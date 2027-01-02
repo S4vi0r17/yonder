@@ -5,12 +5,12 @@
 **Con un Android por USB**, sin subir nada: `bun run dev`, `adb reverse tcp:3200 tcp:3200` y abrir `localhost:3200` en
 el celular. La clave es «desarrollo».
 
-**En Render**, para probar desde cualquier celular. Sin verificar:
+**En Render**, para probar desde cualquier celular:
 
 1. New, Web Service, este repo. Runtime Docker, plan Free.
 2. Variables: `PAIR_KEY` y `PUBLIC_URL`, con la dirección `https://….onrender.com` que da Render.
 
-El plan gratis se duerme tras 15 minutos sin uso y borra el archivo: los dos entran de nuevo.
+El plan gratis borra el archivo con cada despliegue y al dormirse, tras 15 minutos sin uso: los dos entran de nuevo.
 
 Una computadora sirve de segundo celular. En Chrome: DevTools, More tools, Sensors, Location. No tiene brújula, así que
 en ella el norte queda arriba.
