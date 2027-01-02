@@ -89,15 +89,9 @@ func (f phone) waitFor(accept func(outgoing) bool) outgoing {
 	}
 }
 
-func (f phone) waitForClose() websocket.StatusCode {
+func (f phone) waitForDismissal() {
 	f.t.Helper()
-	ctx, cancel := context.WithTimeout(f.t.Context(), 5*time.Second)
-	defer cancel()
-	for {
-		if _, _, err := f.conn.Read(ctx); err != nil {
-			return websocket.CloseStatus(err)
-		}
-	}
+	f.waitFor(func(m outgoing) bool { return m.Type == "lostPlace" })
 }
 
 func TestEachPhoneSeesTheOthersLocation(t *testing.T) {
@@ -157,10 +151,6 @@ func TestPhoneWithoutPlaceIsDisconnected(t *testing.T) {
 	romeo.waitFor(func(m outgoing) bool { return m.Type == "state" })
 
 	romeo.say(incoming{Type: "leave"})
-	if code := romeo.waitForClose(); code != closeUnknown {
-		t.Errorf("esperaba %d, llegó %d", closeUnknown, code)
-	}
-	if code := dial(t, url, token).waitForClose(); code != closeUnknown {
-		t.Errorf("el token viejo debía rechazarse, llegó %d", code)
-	}
+	romeo.waitForDismissal()
+	dial(t, url, token).waitForDismissal()
 }

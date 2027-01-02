@@ -42,8 +42,9 @@ Por `/api/ws`. El primero es siempre `hello` con el token.
 | `state` | Cambió algo de la otra persona |
 | `nudge` | Llegó un `miss` o un `ask` |
 | `delivered` | A dónde llegó el que mandó: `screen`, `push` o `nowhere` |
+| `lostPlace` | Ese celular ya no tiene lugar y debe entrar de nuevo |
 
-El cierre 4001 dice que ese celular ya no tiene lugar. Con la app oculta, el celular se desconecta: así el
+Con la app oculta, el celular se desconecta: así el
 servidor sabe que toca mandar una notificación.
 
 ## Límites

@@ -23,9 +23,6 @@ const (
 	pingInterval  = 25 * time.Second
 	writeTimeout  = 10 * time.Second
 	nudgeCooldown = 4 * time.Second
-
-	// Le dice al celular que perdió su lugar y que no reintente.
-	closeUnknown websocket.StatusCode = 4001
 )
 
 type incoming struct {
@@ -92,7 +89,7 @@ func (h *hub) connect(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		// Un saludo que se corta por mala señal no le quita el lugar a nadie.
 		if errors.Is(err, pair.ErrUnknown) {
-			conn.Close(closeUnknown, "")
+			dismiss(conn)
 		}
 		return
 	}
@@ -119,6 +116,16 @@ func (h *hub) readHello(ctx context.Context, conn *websocket.Conn) (*client, err
 		return nil, pair.ErrUnknown
 	}
 	return &client{token: hello.Token, conn: conn, outbox: make(chan outgoing, 16)}, nil
+}
+
+// Va como mensaje y no como código de cierre: el proxy de Render se queda con el código.
+func dismiss(conn *websocket.Conn) {
+	ctx, cancel := context.WithTimeout(context.Background(), writeTimeout)
+	defer cancel()
+	if err := wsjson.Write(ctx, conn, outgoing{Type: "lostPlace"}); err != nil {
+		return
+	}
+	conn.Close(websocket.StatusNormalClosure, "")
 }
 
 func (h *hub) add(c *client) bool {
@@ -160,7 +167,7 @@ func (h *hub) saveLastSeen(c *client) {
 	}
 }
 
-// Solo esta goroutine escribe en la conexión; las demás dejan su mensaje en outbox.
+// Los mensajes pasan por outbox para que un celular lento no detenga al resto.
 func (c *client) write(ctx context.Context) {
 	ping := time.NewTicker(pingInterval)
 	defer ping.Stop()
@@ -253,8 +260,8 @@ func (h *hub) refresh() {
 	for c := range h.clients {
 		me, partner, err := h.pair.Both(c.token)
 		if err != nil {
-			// Close espera la respuesta del celular; en otra goroutine no retiene mu.
-			go c.conn.Close(closeUnknown, "")
+			// Espera al celular; en otra goroutine no retiene mu.
+			go dismiss(c.conn)
 			continue
 		}
 		state := outgoing{Type: "state", VAPIDKey: vapidKey, Look: me.Look}

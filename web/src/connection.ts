@@ -35,7 +35,6 @@ interface Handlers {
   onLostPlace: () => void;
 }
 
-const LOST_PLACE_CODE = 4001;
 const MAX_RETRY_DELAY = 15_000;
 
 export class Connection {
@@ -71,6 +70,12 @@ export class Connection {
     socket?.close();
   }
 
+  private losePlace() {
+    document.removeEventListener('visibilitychange', this.followVisibility);
+    this.disconnect();
+    this.handlers.onLostPlace();
+  }
+
   private open() {
     const socket = new WebSocket(`${location.origin.replace('http', 'ws')}/api/ws`);
     this.socket = socket;
@@ -81,16 +86,14 @@ export class Connection {
       this.handlers.onOpen();
     };
     socket.onmessage = ({ data }) => {
-      if (socket === this.socket) this.handlers.onMessage(JSON.parse(data));
+      if (socket !== this.socket) return;
+      const message: Incoming | { type: 'lostPlace' } = JSON.parse(data);
+      if (message.type === 'lostPlace') this.losePlace();
+      else this.handlers.onMessage(message);
     };
-    socket.onclose = ({ code }) => {
+    socket.onclose = () => {
       if (socket !== this.socket) return;
       this.socket = null;
-      if (code === LOST_PLACE_CODE) {
-        document.removeEventListener('visibilitychange', this.followVisibility);
-        this.handlers.onLostPlace();
-        return;
-      }
       this.handlers.onDrop();
       this.retryTimer = window.setTimeout(() => this.open(), this.retryDelay);
       this.retryDelay = Math.min(this.retryDelay * 2, MAX_RETRY_DELAY);
