@@ -14,12 +14,11 @@ export const compass = { heading: null as number | null, needsCalibration: false
 export async function startCompass(): Promise<void> {
   if (!('DeviceOrientationEvent' in window)) return;
   const { requestPermission } = DeviceOrientationEvent as unknown as SafariOrientation;
-  if (requestPermission) {
-    const answer = await requestPermission.call(DeviceOrientationEvent).catch(() => 'denied');
-    if (answer !== 'granted') return;
+  await requestPermission?.call(DeviceOrientationEvent).catch((error) => console.warn('Sin permiso de brújula', error));
+  // Se escucha aunque el permiso falle: Chrome puede negarlo y mandar lecturas igual
+  for (const event of ['deviceorientationabsolute', 'deviceorientation']) {
+    window.addEventListener(event, (reading) => read(reading as SafariOrientationEvent));
   }
-  const event = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-  window.addEventListener(event, (reading) => read(reading as SafariOrientationEvent));
 }
 
 function read(event: SafariOrientationEvent) {

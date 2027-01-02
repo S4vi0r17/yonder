@@ -14,6 +14,8 @@ const RENDER_INTERVAL = 250;
 const FRESH_LOCATION_AGE = 5 * 60_000;
 const SEARCHING_BPM = 50;
 
+const isPhone = matchMedia('(pointer: coarse)').matches;
+
 interface Sight {
   distance: number;
   bearing: number;
@@ -178,7 +180,8 @@ export function openCompassScreen(token: string, scene: Scene, onLostPlace: () =
     if (partner && !partner.location) return texts.noLocation;
     if (!sight) return '';
     if (compass.needsCalibration) return texts.calibrate;
-    return compass.heading === null ? texts.noCompass : '';
+    if (compass.heading !== null) return '';
+    return isPhone ? texts.compassBlocked : texts.noCompass;
   }
 }
 

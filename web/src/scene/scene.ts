@@ -21,6 +21,8 @@ import {
 } from './sprites.ts';
 
 const LOGICAL_WIDTH = 144;
+// Los 28rem de .screen: en una computadora el dibujo no crece más que su columna
+const MAX_SCREEN_WIDTH = 448;
 const MAX_RING_RADIUS = 54;
 const SEWN_HEART_LASTS = 6;
 const STITCHES_PER_SECOND = 16;
@@ -112,7 +114,7 @@ export class Scene {
   private resize() {
     const { clientWidth, clientHeight } = this.element;
     if (!clientWidth || !clientHeight) return;
-    const shortSide = Math.min(clientWidth, clientHeight);
+    const shortSide = Math.min(clientWidth, clientHeight, MAX_SCREEN_WIDTH);
     const deviceScale = Math.max(1, Math.round((shortSide * devicePixelRatio) / LOGICAL_WIDTH));
     this.scale = deviceScale / devicePixelRatio;
     this.element.width = Math.ceil(clientWidth / this.scale);
