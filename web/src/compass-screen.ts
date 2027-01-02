@@ -183,7 +183,8 @@ export function openCompassScreen(token: string, scene: Scene, onLostPlace: () =
     if (!sight) return '';
     if (compass.needsCalibration) return texts.calibrate;
     if (compass.heading !== null) return '';
-    return isPhone ? texts.compassBlocked : texts.noCompass;
+    if (!isPhone) return texts.noCompass;
+    return compass.hasOnlyRelativeReadings ? texts.compassMissing : texts.compassBlocked;
   }
 }
 

@@ -8,7 +8,7 @@ interface SafariOrientationEvent extends DeviceOrientationEvent {
 }
 type SafariOrientation = { requestPermission?: () => Promise<'granted' | 'denied'> };
 
-export const compass = { heading: null as number | null, needsCalibration: false };
+export const compass = { heading: null as number | null, needsCalibration: false, hasOnlyRelativeReadings: false };
 
 /** En iPhone el permiso solo se puede pedir dentro de un toque. */
 export async function startCompass(): Promise<void> {
@@ -23,7 +23,10 @@ export async function startCompass(): Promise<void> {
 
 function read(event: SafariOrientationEvent) {
   const heading = headingFrom(event);
-  if (heading === null) return;
+  if (heading === null) {
+    if (event.alpha !== null) compass.hasOnlyRelativeReadings = true;
+    return;
+  }
   compass.heading = normalize(heading + screen.orientation.angle);
   compass.needsCalibration = (event.webkitCompassAccuracy ?? 0) < 0;
 }

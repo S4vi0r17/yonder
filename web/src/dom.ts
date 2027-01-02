@@ -6,6 +6,7 @@ export function find<T extends HTMLElement = HTMLElement>(id: string): T {
   return element as T;
 }
 
+const TOAST_DURATION = 5000;
 const SCREENS = ['title', 'install', 'join', 'full', 'compass'] as const;
 
 export function show(screen: (typeof SCREENS)[number]) {
@@ -43,9 +44,11 @@ export function confirmOnSecondTap(button: HTMLButtonElement, action: () => void
 let toastTimer = 0;
 
 export function toast(message: string) {
-  find('toast').textContent = message;
+  const element = find('toast');
+  // Se vuelve a abrir para quedar encima de los ajustes si se abrieron después
+  element.hidePopover();
+  element.showPopover();
+  element.textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    find('toast').textContent = '';
-  }, 4000);
+  toastTimer = window.setTimeout(() => element.hidePopover(), TOAST_DURATION);
 }

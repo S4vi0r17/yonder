@@ -319,19 +319,40 @@ li button {
   width: 100%;
 }
 
+/* Una etiqueta cosida sobre el encabezado: el mapa y los botones quedan libres */
 #toast {
   position: fixed;
-  inset: auto 1rem calc(8.9rem + env(safe-area-inset-bottom));
+  inset: calc(3rem + env(safe-area-inset-top)) 1rem auto;
+  width: auto;
   max-width: 26rem;
   margin-inline: auto;
-  padding: 0.75rem 1rem;
-  color: var(--background);
-  background: var(--foreground);
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--foreground);
+  outline: 2px dashed var(--accent);
+  outline-offset: -9px;
+  color: var(--foreground);
+  background: var(--background);
+  font-size: 1.75rem;
+  line-height: 1.1;
   text-align: center;
+  transition: translate 0.2s steps(5);
 }
 
-#toast:empty {
-  display: none;
+@starting-style {
+  #toast:popover-open {
+    translate: 0 -8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #toast {
+    transition: none;
+  }
+}
+
+.note {
+  color: var(--muted);
+  text-align: center;
 }
 
 dialog {
