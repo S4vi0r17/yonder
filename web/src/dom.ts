@@ -21,7 +21,6 @@ export function fillTexts() {
   }
 }
 
-/** El primer toque pregunta y el segundo confirma. */
 export function confirmOnSecondTap(button: HTMLButtonElement, action: () => void, signal?: AbortSignal) {
   const label = button.textContent;
   let isArmed = false;

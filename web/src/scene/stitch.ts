@@ -22,7 +22,6 @@ export function fillRect(
   canvas.fillRect(Math.round(x), Math.round(y), width, height);
 }
 
-/** Puntada llena: un cuadro con el agujero por donde pasó la aguja. */
 export function fullStitch(fabric: Fabric, x: number, y: number, color: ColorName) {
   fillRect(fabric, x, y, STITCH, STITCH, color);
   fillRect(fabric, x + 1, y, 1, 1, 'background');
@@ -40,7 +39,7 @@ export function crossStitch(fabric: Fabric, x: number, y: number, color: ColorNa
   }
 }
 
-/** Borda el dibujo con su centro en (x, y). */
+// (x, y) es el centro del dibujo
 export function sew(fabric: Fabric, sprite: Sprite, x: number, y: number) {
   const left = Math.round(x - ((sprite[0]?.length ?? 0) * STITCH) / 2);
   const top = Math.round(y - (sprite.length * STITCH) / 2);
@@ -49,7 +48,7 @@ export function sew(fabric: Fabric, sprite: Sprite, x: number, y: number) {
   });
 }
 
-/** El mismo dibujo, pero de un píxel por puntada y desde su esquina. */
+// Un píxel por puntada; (x, y) es la esquina del dibujo
 export function drawSmall(fabric: Fabric, sprite: Sprite, x: number, y: number) {
   forEachStitch(sprite, (column, row, color) => {
     fillRect(fabric, Math.round(x) + column, Math.round(y) + row, 1, 1, color);

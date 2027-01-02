@@ -2,7 +2,6 @@ type Theme = 'system' | 'light' | 'dark';
 
 const THEME_KEY = 'yonder-theme';
 
-/** Sin una elección guardada, manda el tema del sistema. */
 export function setUpTheme(onChange: () => void) {
   const options = document.querySelectorAll<HTMLInputElement>('input[name="theme"]');
   let theme = (localStorage.getItem(THEME_KEY) ?? 'system') as Theme;

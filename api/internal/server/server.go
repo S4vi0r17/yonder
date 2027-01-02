@@ -21,7 +21,6 @@ type Server struct {
 	hub *hub
 }
 
-// Close despide a los celulares conectados y espera a que se guarde su última conexión.
 func (s *Server) Close() { s.hub.close() }
 
 func New(p *pair.Pair, notifier Notifier, web fs.FS) *Server {
@@ -30,7 +29,7 @@ func New(p *pair.Pair, notifier Notifier, web fs.FS) *Server {
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
-	mux.HandleFunc("POST /api/join", handleJoin(p, hub.refresh))
+	mux.HandleFunc("POST /api/join", handleJoin(p, hub.broadcastState))
 	mux.HandleFunc("GET /api/ws", hub.connect)
 	mux.Handle("GET /", serveWeb(web))
 	return &Server{Handler: withSecurityHeaders(mux), hub: hub}

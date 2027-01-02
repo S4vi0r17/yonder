@@ -21,7 +21,6 @@ export function closeSettings() {
   dialog.close();
 }
 
-/** Lo que solo tiene sentido después de entrar. Se va cuando `signal` se cancela. */
 export function setUpSessionSettings(actions: SessionActions, signal: AbortSignal) {
   const onClick = (id: string, action: () => void) => find(id).addEventListener('click', action, { signal });
   const refresh = () => render(actions.isHidden());

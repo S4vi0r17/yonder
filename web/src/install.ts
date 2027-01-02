@@ -9,7 +9,6 @@ interface InstallPromptEvent extends Event {
 export const isSafari = 'standalone' in navigator;
 export const isInstalled = matchMedia('(display-mode: standalone)').matches;
 
-/** Abre la instalación del navegador o, si no la ofrece, explica cómo hacerlo a mano. */
 export function setUpInstall() {
   const button = find<HTMLButtonElement>('install-app');
   const steps = find('install-steps');

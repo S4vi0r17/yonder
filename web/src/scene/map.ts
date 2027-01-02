@@ -17,7 +17,7 @@ interface MapState {
   time: number;
   heading: number;
   needle: number;
-  /** Avance del latido, de 0 a 1. */
+  // Avance del latido, de 0 a 1
   beat: number;
   isPartnerLost: boolean;
   isPartnerOnline: boolean;
@@ -56,7 +56,6 @@ function drawScenery(fabric: Fabric, { centerX, centerY, width, height }: Area, 
   if (state.isPartnerOnline) drawSmoke(fabric, centerX + sideways + 3, centerY + upright - 14, state.time);
 }
 
-// La chimenea echa humo cuando la otra persona tiene la app abierta
 function drawSmoke(fabric: Fabric, x: number, y: number, time: number) {
   const drift = hasReducedMotion.matches ? 0 : (time * 4) % 6;
   for (let puff = 0; puff < 3; puff++) {

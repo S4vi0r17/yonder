@@ -25,7 +25,7 @@ export function distanceBetween(from: Point, to: Point): number {
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(chord)));
 }
 
-/** Rumbo inicial del camino más corto sobre la Tierra, en grados desde el norte. */
+// Rumbo inicial del camino más corto sobre la Tierra, en grados desde el norte
 export function bearingBetween(from: Point, to: Point): number {
   const fromLat = radians(from.lat);
   const toLat = radians(to.lat);
@@ -40,7 +40,7 @@ export function heartRate(distance: number): number {
   return FASTEST_BPM - (FASTEST_BPM - SLOWEST_BPM) * Math.min(1, Math.max(0, progress));
 }
 
-/** El GPS falla por varios metros: la cercanía se mide contra el error de los dos celulares. */
+// El GPS falla por varios metros: la cercanía se mide contra el error de los dos celulares
 export function areTogether(distance: number, accuracies: [number, number]): boolean {
   return distance < Math.min(100, Math.max(25, accuracies[0] + accuracies[1]));
 }

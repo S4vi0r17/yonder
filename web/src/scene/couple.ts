@@ -13,7 +13,6 @@ export function drawCouple(fabric: Fabric, x: number, y: number) {
   });
 }
 
-/** La pareja bajo un corazón grande, que se borda según los segundos que lleva. */
 export function drawSewnHeart(fabric: Fabric, x: number, y: number, looks: [Look, Look], seconds: number) {
   const size = STITCH * 2;
   let left = hasReducedMotion.matches ? Number.POSITIVE_INFINITY : seconds * STITCHES_PER_SECOND;

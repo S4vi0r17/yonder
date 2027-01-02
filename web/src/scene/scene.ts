@@ -18,7 +18,7 @@ const TOGETHER_HEART_INTERVAL = 0.35;
 interface View {
   isMapVisible: boolean;
   heading: number;
-  /** Rumbo a la pareja; null mientras no se sabe dónde está. */
+  // Rumbo a la pareja; null mientras no se sabe dónde está
   bearing: number | null;
   bpm: number;
   isPartnerOnline: boolean;
@@ -27,7 +27,6 @@ interface View {
   partnerLook: Look;
 }
 
-/** Anima lo que dice `view` y decide qué dibujo va en cada `stage` del HTML. */
 export class Scene {
   readonly view: View = {
     isMapVisible: false,
@@ -71,7 +70,6 @@ export class Scene {
     this.hearts.release(count, this.element.width, this.element.height);
   }
 
-  /** Borda un corazón grande en lugar del mapa, puntada por puntada. */
   sewHeart() {
     this.sewingSince = this.time;
   }

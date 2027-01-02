@@ -9,7 +9,7 @@ type SafariOrientation = { requestPermission?: () => Promise<'granted' | 'denied
 
 export const compass = { heading: null as number | null, needsCalibration: false, hasOnlyRelativeReadings: false };
 
-/** En iPhone el permiso solo se puede pedir dentro de un toque. */
+// En iPhone el permiso solo se puede pedir dentro de un toque
 export async function startCompass(): Promise<void> {
   if (!('DeviceOrientationEvent' in window)) return;
   const { requestPermission } = DeviceOrientationEvent as unknown as SafariOrientation;

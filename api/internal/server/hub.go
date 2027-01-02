@@ -89,7 +89,7 @@ func (h *hub) add(c *client) bool {
 	h.clients[c] = struct{}{}
 	h.mu.Unlock()
 	h.saveLastSeen(c)
-	h.refresh()
+	h.broadcastState()
 	return true
 }
 
@@ -99,7 +99,7 @@ func (h *hub) remove(c *client) {
 	delete(h.clients, c)
 	h.mu.Unlock()
 	h.saveLastSeen(c)
-	h.refresh()
+	h.broadcastState()
 }
 
 func (h *hub) close() {
@@ -145,15 +145,15 @@ func (h *hub) handle(ctx context.Context, c *client, message incoming) error {
 		if !location.Valid() {
 			return nil
 		}
-		if err := h.pair.SetLocation(c.token, &location); err != nil {
+		if err := h.pair.SetLocation(c.token, location); err != nil {
 			return err
 		}
-		h.refresh()
+		h.broadcastState()
 	case "hide":
-		if err := h.pair.SetLocation(c.token, nil); err != nil {
+		if err := h.pair.ForgetLocation(c.token); err != nil {
 			return err
 		}
-		h.refresh()
+		h.broadcastState()
 	case "push":
 		if s := message.Subscription; s != nil && !strings.HasPrefix(s.Endpoint, "https://") {
 			return nil
@@ -165,13 +165,12 @@ func (h *hub) handle(ctx context.Context, c *client, message incoming) error {
 		if err := h.pair.Leave(c.token); err != nil {
 			return err
 		}
-		h.refresh()
+		h.broadcastState()
 	}
 	return nil
 }
 
-// refresh manda a cada celular su vista de la pareja y despide a los que perdieron su lugar.
-func (h *hub) refresh() {
+func (h *hub) broadcastState() {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	vapidKey, _ := h.pair.VAPID()

@@ -6,7 +6,8 @@
 - Nombres que expliquen, sin abreviar. En Go valen las cortas de siempre, como el receptor.
 - Cada archivo y cada función hacen una sola cosa, la que dice su nombre.
 - No se escribe código «por si acaso».
-- Comentarios solo para lo que no es obvio, en una línea y junto al código. Nunca de encabezado del archivo.
+- El código se explica solo. Un comentario va con `//`, en una línea, y solo si cuenta algo que el código no puede decir.
+- Sin JSDoc ni encabezados de archivo.
 - Tests solo si cuidan una regla o un cálculo importante.
 
 Código, archivos y commits van en inglés. Comentarios y docs, en español. Los textos de la app van en los dos idiomas,

@@ -65,7 +65,6 @@ main {
   height: 100%;
   max-width: 28rem;
   margin-inline: auto;
-  /* Arriba queda libre la cenefa bordada */
   padding: calc(3.5rem + env(safe-area-inset-top)) 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -110,7 +109,6 @@ input {
   font: inherit;
 }
 
-/* Un parche cosido: la costura va por dentro del borde */
 button {
   border: 0;
   outline: 2px dashed var(--muted);
@@ -379,7 +377,6 @@ li button {
   width: 100%;
 }
 
-/* Una etiqueta cosida sobre el encabezado: el mapa y los botones quedan libres */
 #toast {
   position: fixed;
   inset: calc(3rem + env(safe-area-inset-top)) 1rem auto;

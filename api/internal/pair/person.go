@@ -6,14 +6,13 @@ type Location struct {
 	Lat      float64 `json:"lat"`
 	Lon      float64 `json:"lon"`
 	Accuracy float64 `json:"accuracy"`
-	At       int64   `json:"at"` // milisegundos, como Date.nowMillis()
+	At       int64   `json:"at"` // en milisegundos
 }
 
 func (l Location) Valid() bool {
 	return l.Lat >= -90 && l.Lat <= 90 && l.Lon >= -180 && l.Lon <= 180 && l.Accuracy >= 0
 }
 
-// Look es el personaje que cada quien elige para el mapa.
 type Look string
 
 const (

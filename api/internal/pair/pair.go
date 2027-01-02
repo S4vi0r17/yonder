@@ -64,7 +64,6 @@ func (p *Pair) VAPID() (public, private string) {
 	return p.saved.VAPIDPublic, p.saved.VAPIDPrivate
 }
 
-// Join ocupa un lugar y devuelve el token con el que ese celular vuelve a entrar.
 func (p *Pair) Join(request JoinRequest) (string, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -122,7 +121,6 @@ func (p *Pair) Authenticate(token string) bool {
 	return slices.ContainsFunc(p.People(), func(person Person) bool { return person.TokenHash == tokenHash })
 }
 
-// Both devuelve a quien tiene el token y a su pareja, si ya llegó.
 func (p *Pair) Both(token string) (me Person, partner *Person, err error) {
 	tokenHash, found := HashToken(token), false
 	for _, person := range p.People() {
@@ -151,21 +149,19 @@ func (p *Pair) MarkSeen(token string) error {
 	return p.update(token, func(*Person) {})
 }
 
-// SetLocation guarda solo la última ubicación; con nil la borra.
-func (p *Pair) SetLocation(token string, location *Location) error {
-	return p.update(token, func(person *Person) {
-		if location != nil {
-			location.At = nowMillis()
-		}
-		person.Location = location
-	})
+func (p *Pair) SetLocation(token string, location Location) error {
+	location.At = nowMillis()
+	return p.update(token, func(person *Person) { person.Location = &location })
+}
+
+func (p *Pair) ForgetLocation(token string) error {
+	return p.update(token, func(person *Person) { person.Location = nil })
 }
 
 func (p *Pair) SetPush(token string, subscription *webpush.Subscription) error {
 	return p.update(token, func(person *Person) { person.Push = subscription })
 }
 
-// ForgetPush borra una suscripción vencida, salvo que el celular ya haya mandado otra.
 func (p *Pair) ForgetPush(endpoint string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()

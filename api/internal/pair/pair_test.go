@@ -76,7 +76,7 @@ func TestKeyLocksAfterManyFailures(t *testing.T) {
 func TestPairSurvivesRestart(t *testing.T) {
 	p := open(t)
 	token := join(t, p, "Romeo", 0)
-	if err := p.SetLocation(token, &Location{Lat: -12.05, Lon: -77.04}); err != nil {
+	if err := p.SetLocation(token, Location{Lat: -12.05, Lon: -77.04}); err != nil {
 		t.Fatal(err)
 	}
 
