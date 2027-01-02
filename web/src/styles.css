@@ -2,27 +2,25 @@
 
 :root {
   color-scheme: light dark;
-  --background: oklch(0.93 0.04 350);
-  --foreground: oklch(0.27 0.09 350);
-  --muted: oklch(0.45 0.12 350);
-  --primary: oklch(0.45 0.12 350);
-  --primary-foreground: oklch(0.95 0.03 350);
-  --accent: oklch(0.74 0.11 350);
+  --background: light-dark(oklch(0.93 0.04 350), oklch(0.22 0.07 350));
+  --surface: light-dark(oklch(0.985 0.012 350), oklch(0.31 0.09 350));
+  --foreground: light-dark(oklch(0.27 0.09 350), oklch(0.92 0.05 350));
+  --muted: light-dark(oklch(0.45 0.12 350), oklch(0.78 0.1 350));
+  --primary: light-dark(oklch(0.45 0.12 350), oklch(0.78 0.1 350));
+  --primary-foreground: light-dark(oklch(0.95 0.03 350), oklch(0.2 0.07 350));
+  --accent: light-dark(oklch(0.74 0.11 350), oklch(0.45 0.12 350));
 
   color: var(--foreground);
   background: var(--background);
   -webkit-text-size-adjust: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.22 0.07 350);
-    --foreground: oklch(0.92 0.05 350);
-    --muted: oklch(0.78 0.1 350);
-    --primary: oklch(0.78 0.1 350);
-    --primary-foreground: oklch(0.2 0.07 350);
-    --accent: oklch(0.45 0.12 350);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -106,14 +104,14 @@ input {
   border: 2px solid var(--foreground);
   border-radius: 0;
   color: inherit;
-  background: var(--background);
+  background: var(--surface);
   font: inherit;
 }
 
 /* Un parche cosido: la costura va por dentro del borde */
 button {
   border: 0;
-  outline: 2px dashed var(--accent);
+  outline: 2px dashed var(--muted);
   outline-offset: -6px;
   cursor: pointer;
   touch-action: manipulation;
@@ -171,7 +169,7 @@ legend {
 fieldset label {
   gap: 0;
   padding-bottom: 0.5rem;
-  outline: 2px dashed var(--accent);
+  outline: 2px dashed var(--muted);
   outline-offset: -2px;
   text-align: center;
   cursor: pointer;
@@ -191,6 +189,52 @@ fieldset input {
   width: 1px;
   min-height: 1px;
   padding: 0;
+}
+
+.themes {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.themes label {
+  padding-block: 0.625rem;
+}
+
+.themes label:has(:checked) {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.field {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field input {
+  padding-right: 3.5rem;
+}
+
+#show-key {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 3rem;
+  padding: 0.75rem;
+  background: none;
+}
+
+#show-key:not(:focus-visible) {
+  outline: 0;
+}
+
+#show-key svg {
+  display: block;
+  width: 100%;
+}
+
+#show-key:not([aria-pressed="true"]) .slash {
+  display: none;
 }
 
 .error {
@@ -251,7 +295,8 @@ li button {
 
 .menu {
   padding: 0.5rem;
-  outline: 2px dashed var(--accent);
+  background: var(--surface);
+  outline: 2px dashed var(--muted);
   outline-offset: -2px;
 }
 
@@ -303,6 +348,7 @@ li button {
 }
 
 #open-settings {
+  background: none;
   position: absolute;
   top: calc(3rem + env(safe-area-inset-top));
   right: max(0.75rem, calc(50% - 13.25rem));
@@ -327,15 +373,21 @@ li button {
   max-width: 26rem;
   margin-inline: auto;
   padding: 1.25rem 1.5rem;
-  border: 2px solid var(--foreground);
-  outline: 2px dashed var(--accent);
-  outline-offset: -9px;
-  color: var(--foreground);
-  background: var(--background);
+  border: 0;
+  outline: 2px dashed var(--primary-foreground);
+  outline-offset: -7px;
+  color: var(--primary-foreground);
+  background: var(--primary);
   font-size: 1.75rem;
   line-height: 1.1;
   text-align: center;
   transition: translate 0.2s steps(5);
+}
+
+#toast:popover-open {
+  display: grid;
+  place-content: center;
+  min-height: 6.5rem;
 }
 
 @starting-style {
@@ -361,7 +413,7 @@ dialog {
   padding: 1.5rem;
   border: 2px solid var(--foreground);
   color: inherit;
-  background: var(--background);
+  background: var(--surface);
 }
 
 dialog[open] {

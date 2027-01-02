@@ -3,8 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fedeec" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#31091f" />
+    <meta name="theme-color" content="#fedeec" />
     <meta name="robots" content="noindex" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -40,7 +39,16 @@
             <label><input type="radio" name="look" value="long" /><span class="stage" data-look="long"></span><span data-text="longHair"></span></label>
           </fieldset>
           <label><span data-text="name"></span><input name="name" maxlength="20" autocomplete="given-name" required /></label>
-          <label><span data-text="key"></span><input name="key" type="password" autocomplete="off" required /></label>
+          <div class="field">
+            <label for="key" data-text="key"></label>
+            <input id="key" name="key" type="password" autocomplete="off" required />
+            <button type="button" id="show-key" aria-pressed="false">
+              <svg viewBox="0 0 11 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                <path d="M3 0h5v1H3zM1 1h2v1H1zM8 1h2v1H8zM0 2h1v1H0zM4 2h3v1H4zM10 2h1v1H10zM0 3h1v1H0zM4 3h3v1H4zM10 3h1v1H10zM0 4h1v1H0zM4 4h3v1H4zM10 4h1v1H10zM1 5h2v1H1zM8 5h2v1H8zM3 6h5v1H3z" />
+                <path class="slash" d="M2 6h1v1h-1zM3 5h1v1h-1zM4 4h1v1h-1zM5 3h1v1h-1zM6 2h1v1h-1zM7 1h1v1h-1zM8 0h1v1h-1z" />
+              </svg>
+            </button>
+          </div>
           <p id="join-error" class="error" role="alert"></p>
           <button type="submit" class="primary" data-text="join"></button>
         </form>
@@ -78,6 +86,12 @@
 
     <dialog id="settings">
       <h2 data-text="settings"></h2>
+      <fieldset class="themes">
+        <legend data-text="theme"></legend>
+        <label><input type="radio" name="theme" value="system" /><span data-text="themeSystem"></span></label>
+        <label><input type="radio" name="theme" value="light" /><span data-text="themeLight"></span></label>
+        <label><input type="radio" name="theme" value="dark" /><span data-text="themeDark"></span></label>
+      </fieldset>
       <button type="button" id="enable-push"></button>
       <button type="button" id="toggle-sharing"></button>
       <button type="button" id="install-app" data-text="installApp"></button>

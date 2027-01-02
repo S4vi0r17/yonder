@@ -7,6 +7,7 @@ import { registerServiceWorker, unsubscribe } from './push.ts';
 import { Scene } from './scene/scene.ts';
 import { startCompass } from './sensors.ts';
 import { texts, timeAgo } from './texts.ts';
+import { setUpTheme } from './theme.ts';
 
 const TOKEN_KEY = 'yonder-token';
 
@@ -68,11 +69,21 @@ function showPlaces(places: TakenPlace[]) {
   show('full');
 }
 
+function toggleKey() {
+  const input = find<HTMLInputElement>('key');
+  const isVisible = input.type === 'text';
+  input.type = isVisible ? 'password' : 'text';
+  find('show-key').ariaPressed = String(!isVisible);
+}
+
 fillTexts();
 setUpInstall();
+setUpTheme(() => scene.readColors());
 find('open-settings').ariaLabel = texts.settings;
+find('show-key').ariaLabel = texts.showKey;
 registerServiceWorker().catch((error) => console.warn('Sin service worker', error));
 
+find('show-key').addEventListener('click', toggleKey);
 find('start').addEventListener('click', start);
 find('skip-install').addEventListener('click', () => show('join'));
 find('full-back').addEventListener('click', () => show('join'));

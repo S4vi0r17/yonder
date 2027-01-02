@@ -55,7 +55,6 @@ interface Area {
 }
 
 const hasReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const isDark = matchMedia('(prefers-color-scheme: dark)');
 
 export class Scene {
   readonly view: View = {
@@ -72,7 +71,7 @@ export class Scene {
   private readonly element: HTMLCanvasElement;
   private readonly stages: HTMLElement[];
   private readonly canvas: Canvas;
-  private colors = readColors();
+  private colors: Colors;
   private scale = 1;
   private heading = 0;
   private needle = 0;
@@ -89,12 +88,14 @@ export class Scene {
     this.element = element;
     this.stages = [...stages];
     this.canvas = canvas;
+    this.colors = resolveColors(element);
     new ResizeObserver(() => this.resize()).observe(element);
     this.resize();
-    isDark.addEventListener('change', () => {
-      this.colors = readColors();
-    });
     requestAnimationFrame(this.frame);
+  }
+
+  readColors() {
+    this.colors = resolveColors(this.element);
   }
 
   releaseHearts(count: number) {
@@ -285,7 +286,11 @@ export class Scene {
   }
 }
 
-function readColors(): Colors {
-  const styles = getComputedStyle(document.documentElement);
-  return Object.fromEntries(COLOR_NAMES.map((name) => [name, styles.getPropertyValue(`--${name}`).trim()])) as Colors;
+// El Canvas no entiende light-dark(): el color se le pregunta a un elemento que sí
+function resolveColors(element: HTMLElement): Colors {
+  const resolve = (name: string) => {
+    element.style.color = `var(--${name})`;
+    return getComputedStyle(element).color;
+  };
+  return Object.fromEntries(COLOR_NAMES.map((name) => [name, resolve(name)])) as Colors;
 }
