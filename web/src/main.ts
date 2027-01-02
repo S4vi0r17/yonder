@@ -2,6 +2,7 @@ import './styles.css';
 import { openCompassScreen } from './compass-screen.ts';
 import { joinPair, type TakenPlace } from './connection.ts';
 import { confirmOnSecondTap, fillTexts, find, show, toast } from './dom.ts';
+import { offerInstall } from './install.ts';
 import { registerServiceWorker, unsubscribe } from './push.ts';
 import { Scene } from './scene/scene.ts';
 import { startCompass } from './sensors.ts';
@@ -71,6 +72,7 @@ function showPlaces(places: TakenPlace[]) {
 }
 
 fillTexts();
+offerInstall();
 find('open-settings').ariaLabel = texts.settings;
 registerServiceWorker().catch((error) => console.warn('Sin service worker', error));
 
