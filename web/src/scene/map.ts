@@ -1,6 +1,6 @@
 import type { Look } from '../connection.ts';
 import { hasReducedMotion } from './motion.ts';
-import { BIG_HEART, BIRD, HEART, HOUSE, LOST_HEART, NORTH, PEOPLE, TREE } from './sprites.ts';
+import { BIG_HEART, HEART, HOUSE, LOST_HEART, MESSENGER_BIRD, NORTH, PEOPLE, TREE } from './sprites.ts';
 import { crossStitch, drawSmall, type Fabric, fillRect, sew } from './stitch.ts';
 
 const MAX_RADIUS = 54;
@@ -50,7 +50,7 @@ function drawScenery(fabric: Fabric, { centerX, centerY, width, height }: Area, 
   const upright = Math.min(height / 2 - 10, radius + 12);
   if (Math.hypot(houseX - 10, upright - 10) < radius + 12) return;
   sew(fabric, TREE, centerX - treeX, centerY - upright);
-  sew(fabric, BIRD, centerX - treeX + 24, centerY - upright - 4);
+  sew(fabric, MESSENGER_BIRD, centerX - treeX + 27, centerY - upright - 3);
   sew(fabric, TREE, centerX + treeX, centerY - upright);
   sew(fabric, TREE, centerX - treeX, centerY + upright);
   sew(fabric, HOUSE, centerX + houseX, centerY + upright);

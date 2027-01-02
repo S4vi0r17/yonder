@@ -8,3 +8,4 @@
 - Un archivo JSON en vez de base de datos: son dos personas. Solo puede correr una copia del servidor.
 - Una clave compartida en vez de cuentas: los dos ya se conocen. Quien tenga la clave puede reemplazar a alguien.
 - El diseño es un mapa bordado en tonos rosados. Salió de [estas opciones](design/directions.html).
+- El pájaro del mapa lleva una carta: en Romeo y Julieta no llegó, aquí sí.

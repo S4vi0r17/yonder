@@ -17,7 +17,7 @@ export const BIG_HEART: Sprite = [
 ];
 export const TREE: Sprite = ['..a..', '.aaa.', '.aaa.', 'aaaaa', 'aaaaa', '..m..', '..m..'];
 export const HOUSE: Sprite = ['...p...', '..ppp..', '.ppppp.', 'ppppppp', '.f.fff.', '.fffaf.', '.fffaf.'];
-export const BIRD: Sprite = ['....aaa.', 'aa..afam', '.aaaaaa.', '..aaaa..', '...m.m..'];
+export const MESSENGER_BIRD: Sprite = ['...aa....', '...aaa...', 'a..aaaa..', 'aaaaaafm.', '.aaaaa.pp', '.......pp'];
 const SHORT_HAIR: Sprite = ['.fff.', '.f.f.', '.....', 'ppppp', '.ppp.', '.f.f.'];
 const LONG_HAIR: Sprite = ['.fff.', 'ff.ff', 'f...f', '.aaa.', 'aaaaa', '.f.f.'];
 export const PEOPLE: Record<Look, Sprite> = { short: SHORT_HAIR, long: LONG_HAIR };
