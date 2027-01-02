@@ -36,8 +36,8 @@ func New(p *pair.Pair, notifier Notifier, web fs.FS) *Server {
 	})
 	mux.HandleFunc("POST /api/join", hub.join)
 	mux.HandleFunc("GET /api/ws", hub.connect)
-	mux.Handle("GET /", static(web))
-	return &Server{Handler: secure(mux), hub: hub}
+	mux.Handle("GET /", serveWeb(web))
+	return &Server{Handler: withSecurityHeaders(mux), hub: hub}
 }
 
 type joinRequest struct {
@@ -91,7 +91,7 @@ func respond(w http.ResponseWriter, status int, body any) {
 	}
 }
 
-func static(web fs.FS) http.Handler {
+func serveWeb(web fs.FS) http.Handler {
 	files := http.FileServerFS(web)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cache := "no-cache"
@@ -103,7 +103,7 @@ func static(web fs.FS) http.Handler {
 	})
 }
 
-func secure(next http.Handler) http.Handler {
+func withSecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		header := w.Header()
 		header.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")

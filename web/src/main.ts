@@ -1,5 +1,5 @@
 import './styles.css';
-import { openCompass } from './compass.ts';
+import { openCompassScreen } from './compass-screen.ts';
 import { joinPair, type TakenPlace } from './connection.ts';
 import { confirmOnSecondTap, fillTexts, find, show, toast } from './dom.ts';
 import { registerServiceWorker, unsubscribe } from './push.ts';
@@ -7,7 +7,7 @@ import { Scene } from './scene/scene.ts';
 import { startCompass } from './sensors.ts';
 import { texts, timeAgo } from './texts.ts';
 
-const TOKEN = 'yonder-token';
+const TOKEN_KEY = 'yonder-token';
 
 const scene = new Scene(find<HTMLCanvasElement>('scene'), document.querySelectorAll<HTMLElement>('.stage'));
 const form = find<HTMLFormElement>('join-form');
@@ -17,16 +17,16 @@ const isInstalled = matchMedia('(display-mode: standalone)').matches;
 
 async function start() {
   await startCompass();
-  const token = localStorage.getItem(TOKEN);
+  const token = localStorage.getItem(TOKEN_KEY);
   if (token) enter(token);
   else show(isIos && !isInstalled ? 'install' : 'join');
 }
 
 function enter(token: string) {
-  localStorage.setItem(TOKEN, token);
+  localStorage.setItem(TOKEN_KEY, token);
   show('compass');
-  openCompass(token, scene, () => {
-    localStorage.removeItem(TOKEN);
+  openCompassScreen(token, scene, () => {
+    localStorage.removeItem(TOKEN_KEY);
     unsubscribe().catch((error) => console.warn('No se pudieron apagar los avisos', error));
     show('join');
     toast(texts.lostPlace);

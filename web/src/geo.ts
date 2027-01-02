@@ -4,8 +4,8 @@ export interface Point {
 }
 
 const EARTH_RADIUS = 6_371_000;
-const NEAR = 30;
-const FAR = 10_000_000;
+const FASTEST_AT = 30;
+const SLOWEST_AT = 10_000_000;
 const FASTEST_BPM = 140;
 const SLOWEST_BPM = 50;
 
@@ -36,7 +36,7 @@ export function bearingBetween(from: Point, to: Point): number {
 }
 
 export function heartRate(distance: number): number {
-  const progress = Math.log(distance / NEAR) / Math.log(FAR / NEAR);
+  const progress = Math.log(distance / FASTEST_AT) / Math.log(SLOWEST_AT / FASTEST_AT);
   return FASTEST_BPM - (FASTEST_BPM - SLOWEST_BPM) * Math.min(1, Math.max(0, progress));
 }
 

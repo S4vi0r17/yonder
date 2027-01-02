@@ -52,7 +52,7 @@ export function crossStitch(canvas: Canvas, x: number, y: number, color: string)
   }
 }
 
-export function colorOf(symbol: string, colors: Colors): string | undefined {
+function colorOf(symbol: string, colors: Colors): string | undefined {
   const name = SYMBOLS[symbol];
   return name && colors[name];
 }

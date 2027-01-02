@@ -45,7 +45,7 @@ func serve() error {
 		return errors.New("PUBLIC_URL debe empezar con https://")
 	}
 
-	p, err := pair.Open(filepath.Join(cmp.Or(os.Getenv("DATA_DIR"), "."), "yonder.json"), key)
+	couple, err := pair.Open(filepath.Join(cmp.Or(os.Getenv("DATA_DIR"), "."), "yonder.json"), key)
 	if err != nil {
 		return err
 	}
@@ -53,10 +53,10 @@ func serve() error {
 	if err != nil {
 		return err
 	}
-	publicKey, privateKey := p.VAPID()
+	publicKey, privateKey := couple.VAPID()
 	sender := push.Sender{PublicURL: publicURL, PublicKey: publicKey, PrivateKey: privateKey}
 
-	yonder := server.New(p, sender, files)
+	yonder := server.New(couple, sender, files)
 	httpServer := &http.Server{
 		Addr:              ":" + port(),
 		Handler:           yonder,

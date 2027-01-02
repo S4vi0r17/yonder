@@ -10,6 +10,14 @@
 
 Archivos en minúsculas y con guiones. Un booleano se lee como pregunta: `isOnline`.
 
+## Código
+
+- Primero se lee, después se admira: gana la versión simple y corta que se entiende a la primera.
+- El nombre explica. Una función dice qué hace, una variable qué guarda y una constante qué significa el número.
+- Sin abreviaturas, salvo las de Go: el receptor de un método y lo que vive pocas líneas.
+- Una función hace una cosa. Si necesita un comentario para separar sus partes, son varias funciones.
+- Nada para después: ni opciones, ni capas, ni código que hoy nadie usa.
+
 ## Go
 
 - Un paquete, un tema, dentro de `internal/`.
@@ -33,7 +41,8 @@ Archivos en minúsculas y con guiones. Un booleano se lee como pregunta: `isOnli
 
 ## Comentarios y pruebas
 
-Un comentario solo dice un porqué que sorprende, en una línea. Una prueba se queda si falla al romperse una regla.
+Un comentario solo dice un porqué que sorprende, en una línea. Si explica qué hace el código, se cambia el nombre.
+Una prueba se queda si protege una regla o un cálculo que puede romperse sin que se note.
 Brújula, GPS y avisos se prueban en la calle, con dos celulares.
 
 ## Commits

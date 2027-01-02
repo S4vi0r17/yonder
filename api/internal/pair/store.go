@@ -9,30 +9,30 @@ import (
 	"path/filepath"
 )
 
-type data struct {
+type savedPair struct {
 	Hearts       []Heart `json:"hearts"`
 	VAPIDPublic  string  `json:"vapidPublic"`
 	VAPIDPrivate string  `json:"vapidPrivate"`
 }
 
-func load(path string) (data, error) {
-	var d data
+func load(path string) (savedPair, error) {
+	var saved savedPair
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return d, nil
+		return saved, nil
 	}
 	if err != nil {
-		return d, err
+		return saved, err
 	}
-	if err := json.Unmarshal(raw, &d); err != nil {
-		return d, fmt.Errorf("%s está dañado: %w", path, err)
+	if err := json.Unmarshal(raw, &saved); err != nil {
+		return saved, fmt.Errorf("%s está dañado: %w", path, err)
 	}
-	return d, nil
+	return saved, nil
 }
 
 // Se escribe aparte y se renombra; un corte a mitad no deja el archivo a medias.
-func save(path string, d data) error {
-	raw, err := json.MarshalIndent(d, "", "  ")
+func save(path string, saved savedPair) error {
+	raw, err := json.MarshalIndent(saved, "", "  ")
 	if err != nil {
 		return err
 	}

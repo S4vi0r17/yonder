@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	size          = 2
+	maxHearts     = 2
 	maxNameLength = 20
 	maxFailures   = 20
 	failureWindow = 15 * time.Minute
@@ -35,7 +35,7 @@ type Location struct {
 	Lat      float64 `json:"lat"`
 	Lon      float64 `json:"lon"`
 	Accuracy float64 `json:"accuracy"`
-	At       int64   `json:"at"` // milisegundos, como Date.now()
+	At       int64   `json:"at"` // milisegundos, como Date.nowMillis()
 }
 
 func (l Location) Valid() bool {
@@ -57,31 +57,31 @@ type Pair struct {
 
 	// Protege todo lo de abajo; cada conexión llega desde su propia goroutine.
 	mu           sync.Mutex
-	data         data
+	saved        savedPair
 	failures     int
 	failuresFrom time.Time
 }
 
 func Open(path, key string) (*Pair, error) {
-	d, err := load(path)
+	saved, err := load(path)
 	if err != nil {
 		return nil, err
 	}
-	if d.VAPIDPrivate == "" {
-		if d.VAPIDPrivate, d.VAPIDPublic, err = webpush.GenerateVAPIDKeys(); err != nil {
+	if saved.VAPIDPrivate == "" {
+		if saved.VAPIDPrivate, saved.VAPIDPublic, err = webpush.GenerateVAPIDKeys(); err != nil {
 			return nil, err
 		}
-		if err := save(path, d); err != nil {
+		if err := save(path, saved); err != nil {
 			return nil, err
 		}
 	}
-	return &Pair{key: key, path: path, data: d}, nil
+	return &Pair{key: key, path: path, saved: saved}, nil
 }
 
 func (p *Pair) VAPID() (public, private string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return p.data.VAPIDPublic, p.data.VAPIDPrivate
+	return p.saved.VAPIDPublic, p.saved.VAPIDPrivate
 }
 
 // Join ocupa un lugar libre, o el de `replace` si no es cero, y devuelve el token del celular.
@@ -97,18 +97,20 @@ func (p *Pair) Join(key, name string, replace int) (string, error) {
 		return "", ErrBadName
 	}
 
-	hearts := slices.DeleteFunc(slices.Clone(p.data.Hearts), func(h Heart) bool { return h.ID == replace })
-	if len(hearts) >= size {
+	hearts := slices.DeleteFunc(slices.Clone(p.saved.Hearts), func(h Heart) bool { return h.ID == replace })
+	if len(hearts) >= maxHearts {
 		return "", ErrFull
 	}
-	id := 1
-	if len(hearts) == 1 && hearts[0].ID == 1 {
-		id = 2
-	}
-
 	token := rand.Text()
-	hearts = append(hearts, Heart{ID: id, Name: name, TokenHash: Hash(token), SeenAt: now()})
+	hearts = append(hearts, Heart{ID: freePlace(hearts), Name: name, TokenHash: HashToken(token), SeenAt: nowMillis()})
 	return token, p.commit(hearts)
+}
+
+func freePlace(hearts []Heart) int {
+	if len(hearts) > 0 && hearts[0].ID == 1 {
+		return 2
+	}
+	return 1
 }
 
 func (p *Pair) checkKey(key string) error {
@@ -129,17 +131,17 @@ func (p *Pair) checkKey(key string) error {
 func (p *Pair) Hearts() []Heart {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return slices.Clone(p.data.Hearts)
+	return slices.Clone(p.saved.Hearts)
 }
 
 func (p *Pair) Authenticate(token string) bool {
-	tokenHash := Hash(token)
+	tokenHash := HashToken(token)
 	return slices.ContainsFunc(p.Hearts(), func(h Heart) bool { return h.TokenHash == tokenHash })
 }
 
 // Both devuelve a quien tiene el token y a su pareja, si ya llegó.
 func (p *Pair) Both(token string) (me Heart, partner *Heart, err error) {
-	tokenHash, found := Hash(token), false
+	tokenHash, found := HashToken(token), false
 	for _, h := range p.Hearts() {
 		if h.TokenHash == tokenHash {
 			me, found = h, true
@@ -156,21 +158,21 @@ func (p *Pair) Both(token string) (me Heart, partner *Heart, err error) {
 func (p *Pair) Leave(token string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	tokenHash := Hash(token)
-	return p.commit(slices.DeleteFunc(slices.Clone(p.data.Hearts), func(h Heart) bool {
+	tokenHash := HashToken(token)
+	return p.commit(slices.DeleteFunc(slices.Clone(p.saved.Hearts), func(h Heart) bool {
 		return h.TokenHash == tokenHash
 	}))
 }
 
-func (p *Pair) Seen(token string) error {
-	return p.update(token, func(h *Heart) {})
+func (p *Pair) MarkSeen(token string) error {
+	return p.update(token, func(*Heart) {})
 }
 
 // SetLocation guarda solo la última ubicación; con nil la borra.
 func (p *Pair) SetLocation(token string, location *Location) error {
 	return p.update(token, func(h *Heart) {
 		if location != nil {
-			location.At = now()
+			location.At = nowMillis()
 		}
 		h.Location = location
 	})
@@ -184,7 +186,7 @@ func (p *Pair) SetPush(token string, subscription *webpush.Subscription) error {
 func (p *Pair) ForgetPush(endpoint string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	hearts := slices.Clone(p.data.Hearts)
+	hearts := slices.Clone(p.saved.Hearts)
 	for i := range hearts {
 		if hearts[i].Push != nil && hearts[i].Push.Endpoint == endpoint {
 			hearts[i].Push = nil
@@ -196,31 +198,31 @@ func (p *Pair) ForgetPush(endpoint string) error {
 func (p *Pair) update(token string, change func(*Heart)) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	tokenHash := Hash(token)
-	hearts := slices.Clone(p.data.Hearts)
+	tokenHash := HashToken(token)
+	hearts := slices.Clone(p.saved.Hearts)
 	i := slices.IndexFunc(hearts, func(h Heart) bool { return h.TokenHash == tokenHash })
 	if i < 0 {
 		return ErrUnknown
 	}
-	hearts[i].SeenAt = now()
+	hearts[i].SeenAt = nowMillis()
 	change(&hearts[i])
 	return p.commit(hearts)
 }
 
 // Se llama con mu tomado. La memoria cambia solo si el disco aceptó el cambio.
 func (p *Pair) commit(hearts []Heart) error {
-	next := p.data
+	next := p.saved
 	next.Hearts = hearts
 	if err := save(p.path, next); err != nil {
 		return err
 	}
-	p.data = next
+	p.saved = next
 	return nil
 }
 
-func Hash(token string) string {
+func HashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
 }
 
-func now() int64 { return time.Now().UnixMilli() }
+func nowMillis() int64 { return time.Now().UnixMilli() }

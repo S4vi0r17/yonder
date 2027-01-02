@@ -41,9 +41,11 @@ const es = {
   justNow: 'hace un momento',
   missReceived: (name: string) => `${name} te extraña`,
   askReceived: (name: string) => `${name} quiere saber dónde estás`,
-  deliveredScreen: 'Lo está viendo ahora',
-  deliveredPush: 'Le llegó un aviso',
-  deliveredNowhere: 'No le llegó: no tiene avisos activados',
+  delivered: {
+    screen: 'Lo está viendo ahora',
+    push: 'Le llegó un aviso',
+    nowhere: 'No le llegó: no tiene avisos activados',
+  },
   lostPlace: 'Este corazón se borró de la pareja',
   errors: {
     wrongKey: 'Esa no es la clave',
@@ -96,9 +98,11 @@ const en: typeof es = {
   justNow: 'just now',
   missReceived: (name: string) => `${name} misses you`,
   askReceived: (name: string) => `${name} wants to know where you are`,
-  deliveredScreen: 'They are seeing it now',
-  deliveredPush: 'They got a notification',
-  deliveredNowhere: 'Not delivered: their notifications are off',
+  delivered: {
+    screen: 'They are seeing it now',
+    push: 'They got a notification',
+    nowhere: 'Not delivered: their notifications are off',
+  },
   lostPlace: 'This heart was removed from the pair',
   errors: {
     wrongKey: 'That is not the key',

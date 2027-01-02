@@ -20,7 +20,7 @@ type Outgoing =
   | { type: 'push'; subscription: PushSubscriptionJSON }
   | { type: 'hide' | 'leave' | Nudge };
 
-type Incoming =
+export type Incoming =
   | { type: 'state'; vapidKey: string; partner?: Partner }
   | { type: 'nudge'; kind: Nudge }
   | { type: 'delivered'; kind: Nudge; to: 'screen' | 'push' | 'nowhere' };
@@ -32,7 +32,7 @@ interface Handlers {
   onLostPlace: () => void;
 }
 
-const LOST_PLACE = 4001;
+const LOST_PLACE_CODE = 4001;
 const MAX_RETRY_DELAY = 15_000;
 
 export class Connection {
@@ -83,7 +83,7 @@ export class Connection {
     socket.onclose = ({ code }) => {
       if (socket !== this.socket) return;
       this.socket = null;
-      if (code === LOST_PLACE) {
+      if (code === LOST_PLACE_CODE) {
         document.removeEventListener('visibilitychange', this.followVisibility);
         this.handlers.onLostPlace();
         return;

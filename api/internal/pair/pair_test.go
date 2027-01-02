@@ -88,7 +88,7 @@ func TestPairSurvivesRestart(t *testing.T) {
 	if err != nil || me.Location == nil || me.Location.Lat != -12.05 {
 		t.Errorf("se perdió la ubicación: %+v %v", me, err)
 	}
-	if reopened.data.VAPIDPublic != p.data.VAPIDPublic {
+	if reopened.saved.VAPIDPublic != p.saved.VAPIDPublic {
 		t.Error("cambiaron las llaves: los avisos ya activados dejarían de llegar")
 	}
 }

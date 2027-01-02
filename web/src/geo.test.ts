@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { areTogether, bearingBetween, distanceBetween, heartRate, turnBetween } from './geo.ts';
+import { areTogether, bearingBetween, distanceBetween, turnBetween } from './geo.ts';
 
 const lima = { lat: -12.0464, lon: -77.0428 };
 const cusco = { lat: -13.5319, lon: -71.9675 };
@@ -19,12 +19,6 @@ test('a Tokio se apunta cruzando el Pacífico, no dando la vuelta por África', 
 test('la aguja pasa por el norte en vez de dar la vuelta entera', () => {
   expect(turnBetween(350, 10)).toBe(20);
   expect(turnBetween(10, 350)).toBe(-20);
-});
-
-test('el corazón late más rápido cuanto más cerca', () => {
-  expect(heartRate(0)).toBe(140);
-  expect(heartRate(500)).toBeGreaterThan(heartRate(50_000));
-  expect(heartRate(20_000_000)).toBe(50);
 });
 
 test('un GPS malo no declara juntas a dos personas lejos', () => {

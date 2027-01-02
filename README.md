@@ -7,7 +7,7 @@
 
 Una brújula para dos personas. No apunta al norte: apunta a la otra, esté donde esté.
 
-Cuando una la está mirando, en la pantalla de la otra se enciende la ventana de la casita.
+Cuando una la está mirando, en la pantalla de la otra sale humo de la casita.
 
 ## Levantarla
 
