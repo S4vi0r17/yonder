@@ -3,6 +3,7 @@ import { openCompassScreen } from './compass-screen.ts';
 import { joinPair, type TakenPlace } from './connection.ts';
 import { confirmOnSecondTap, fillTexts, find, show, toast } from './dom.ts';
 import { isInstalled, isSafari, setUpInstall } from './install.ts';
+import { setUpLanguage } from './language.ts';
 import { registerServiceWorker, unsubscribe } from './push.ts';
 import { Scene } from './scene/scene.ts';
 import { startCompass } from './sensors.ts';
@@ -78,6 +79,7 @@ function toggleKey() {
 
 fillTexts();
 setUpInstall();
+setUpLanguage();
 setUpTheme(() => scene.readColors());
 find('open-settings').ariaLabel = texts.settings;
 find('show-key').ariaLabel = texts.showKey;

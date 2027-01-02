@@ -11,12 +11,15 @@ const TEXTS = {
   },
 };
 
+// Un service worker no puede leer localStorage: el idioma elegido llega en su dirección
+const LANGUAGE = new URLSearchParams(self.location.search).get('lang');
+
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (event) => {
   const { kind, from } = event.data.json();
-  const texts = navigator.language.startsWith('es') ? TEXTS.es : TEXTS.en;
+  const texts = LANGUAGE === 'es' ? TEXTS.es : TEXTS.en;
   event.waitUntil(
     self.registration.showNotification(texts[kind](from), {
       body: texts.open,

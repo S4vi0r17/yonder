@@ -1,9 +1,11 @@
+import { texts } from './texts.ts';
+
 type PushState = 'unsupported' | 'blocked' | 'off' | 'on';
 
 const isSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 export async function registerServiceWorker(): Promise<void> {
-  if ('serviceWorker' in navigator) await navigator.serviceWorker.register('/sw.js');
+  if ('serviceWorker' in navigator) await navigator.serviceWorker.register(`/sw.js?lang=${texts.lang}`);
 }
 
 export async function pushState(): Promise<PushState> {

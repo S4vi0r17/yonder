@@ -84,18 +84,23 @@
 
     <p id="toast" role="alert" popover="manual"></p>
 
-    <dialog id="settings">
+    <dialog id="settings" closedby="any">
       <h2 data-text="settings"></h2>
-      <fieldset class="themes">
+      <button type="button" id="enable-push"></button>
+      <button type="button" id="toggle-sharing"></button>
+      <button type="button" id="install-app" data-text="installApp"></button>
+      <p id="install-steps" class="note" role="status" hidden></p>
+      <fieldset class="choices">
         <legend data-text="theme"></legend>
         <label><input type="radio" name="theme" value="system" /><span data-text="themeSystem"></span></label>
         <label><input type="radio" name="theme" value="light" /><span data-text="themeLight"></span></label>
         <label><input type="radio" name="theme" value="dark" /><span data-text="themeDark"></span></label>
       </fieldset>
-      <button type="button" id="enable-push"></button>
-      <button type="button" id="toggle-sharing"></button>
-      <button type="button" id="install-app" data-text="installApp"></button>
-      <p id="install-steps" class="note" role="status" hidden></p>
+      <fieldset class="choices">
+        <legend data-text="language"></legend>
+        <label><input type="radio" name="language" value="es" /><span lang="es">Español</span></label>
+        <label><input type="radio" name="language" value="en" /><span lang="en">English</span></label>
+      </fieldset>
       <button type="button" id="leave" data-text="leave"></button>
       <p class="note" data-text="leaveNote"></p>
       <button type="button" id="close-settings" class="primary" data-text="close"></button>

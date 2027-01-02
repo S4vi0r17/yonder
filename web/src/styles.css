@@ -44,6 +44,8 @@ body {
     400 1.5rem / 1.2 "Jersey 10",
     monospace;
   font-synthesis: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 #scene {
@@ -191,18 +193,30 @@ fieldset input {
   padding: 0;
 }
 
-.themes {
-  grid-template-columns: repeat(3, 1fr);
+.choices {
+  grid-template-columns: none;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 0.5rem;
 }
 
-.themes label {
+.choices legend {
+  grid-column: 1 / -1;
+}
+
+.choices label {
   padding-block: 0.625rem;
 }
 
-.themes label:has(:checked) {
+.choices label:has(:checked) {
   color: var(--primary-foreground);
   background: var(--primary);
+}
+
+/* Safari hereda user-select y no dejaría escribir */
+input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 .field {
