@@ -50,7 +50,7 @@ function drawScenery(fabric: Fabric, { centerX, centerY, width, height }: Area, 
   const upright = Math.min(height / 2 - 10, radius + 12);
   if (Math.hypot(houseX - 10, upright - 10) < radius + 12) return;
   sew(fabric, TREE, centerX - treeX, centerY - upright);
-  sew(fabric, BIRD, centerX - treeX + 20, centerY - upright - 6);
+  sew(fabric, BIRD, centerX - treeX + 24, centerY - upright - 4);
   sew(fabric, TREE, centerX + treeX, centerY - upright);
   sew(fabric, TREE, centerX - treeX, centerY + upright);
   sew(fabric, HOUSE, centerX + houseX, centerY + upright);
