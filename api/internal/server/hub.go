@@ -39,6 +39,7 @@ type incoming struct {
 
 type partnerView struct {
 	Name     string         `json:"name"`
+	Look     pair.Look      `json:"look"`
 	Online   bool           `json:"online"`
 	SeenAt   int64          `json:"seenAt"`
 	Location *pair.Location `json:"location"`
@@ -47,6 +48,7 @@ type partnerView struct {
 type outgoing struct {
 	Type     string       `json:"type"`
 	VAPIDKey string       `json:"vapidKey,omitempty"`
+	Look     pair.Look    `json:"look,omitempty"`
 	Partner  *partnerView `json:"partner,omitempty"`
 	Kind     string       `json:"kind,omitempty"`
 	To       string       `json:"to,omitempty"`
@@ -249,16 +251,17 @@ func (h *hub) refresh() {
 	defer h.mu.Unlock()
 	vapidKey, _ := h.pair.VAPID()
 	for c := range h.clients {
-		_, partner, err := h.pair.Both(c.token)
+		me, partner, err := h.pair.Both(c.token)
 		if err != nil {
 			// Close espera la respuesta del celular; en otra goroutine no retiene mu.
 			go c.conn.Close(closeUnknown, "")
 			continue
 		}
-		state := outgoing{Type: "state", VAPIDKey: vapidKey}
+		state := outgoing{Type: "state", VAPIDKey: vapidKey, Look: me.Look}
 		if partner != nil {
 			state.Partner = &partnerView{
 				Name:     partner.Name,
+				Look:     partner.Look,
 				Online:   h.isOnline(partner.TokenHash),
 				SeenAt:   partner.SeenAt,
 				Location: partner.Location,

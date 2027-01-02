@@ -40,12 +40,6 @@ func New(p *pair.Pair, notifier Notifier, web fs.FS) *Server {
 	return &Server{Handler: withSecurityHeaders(mux), hub: hub}
 }
 
-type joinRequest struct {
-	Key     string `json:"key"`
-	Name    string `json:"name"`
-	Replace int    `json:"replace"`
-}
-
 type takenPlace struct {
 	ID     int    `json:"id"`
 	Name   string `json:"name"`
@@ -53,13 +47,13 @@ type takenPlace struct {
 }
 
 func (h *hub) join(w http.ResponseWriter, r *http.Request) {
-	var request joinRequest
+	var request pair.JoinRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&request); err != nil {
 		respond(w, http.StatusBadRequest, map[string]any{"error": "invalid"})
 		return
 	}
 
-	token, err := h.pair.Join(request.Key, request.Name, request.Replace)
+	token, err := h.pair.Join(request)
 	switch {
 	case errors.Is(err, pair.ErrWrongKey):
 		respond(w, http.StatusUnauthorized, map[string]any{"error": "wrongKey"})
@@ -67,6 +61,8 @@ func (h *hub) join(w http.ResponseWriter, r *http.Request) {
 		respond(w, http.StatusTooManyRequests, map[string]any{"error": "locked"})
 	case errors.Is(err, pair.ErrBadName):
 		respond(w, http.StatusBadRequest, map[string]any{"error": "badName"})
+	case errors.Is(err, pair.ErrBadLook):
+		respond(w, http.StatusBadRequest, map[string]any{"error": "invalid"})
 	case errors.Is(err, pair.ErrFull):
 		places := []takenPlace{}
 		for _, heart := range h.pair.Hearts() {

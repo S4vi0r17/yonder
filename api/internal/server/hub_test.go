@@ -48,7 +48,7 @@ func start(t *testing.T, notifier Notifier) (*pair.Pair, string) {
 
 func join(t *testing.T, p *pair.Pair, name string, replace int) string {
 	t.Helper()
-	token, err := p.Join(key, name, replace)
+	token, err := p.Join(pair.JoinRequest{Key: key, Name: name, Look: pair.LongHair, Replace: replace})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestEachPhoneSeesTheOthersLocation(t *testing.T) {
 
 	romeo.say(incoming{Type: "location", Lat: -12.05, Lon: -77.04, Accuracy: 8})
 	state := juliet.waitFor(func(m outgoing) bool { return m.Partner != nil && m.Partner.Location != nil })
-	if state.Partner.Name != "Romeo" || !state.Partner.Online || state.Partner.Location.Lat != -12.05 {
+	if state.Partner.Name != "Romeo" || state.Partner.Look != pair.LongHair || !state.Partner.Online || state.Partner.Location.Lat != -12.05 {
 		t.Errorf("estado equivocado: %+v", state.Partner)
 	}
 

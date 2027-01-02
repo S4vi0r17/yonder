@@ -35,7 +35,12 @@ function enter(token: string) {
 
 async function join(replace = 0) {
   const fields = new FormData(form);
-  const result = await joinPair(String(fields.get('name')), String(fields.get('key')), replace);
+  const result = await joinPair({
+    name: String(fields.get('name')),
+    key: String(fields.get('key')),
+    look: String(fields.get('look')),
+    replace,
+  });
   if ('token' in result) {
     form.reset();
     enter(result.token);

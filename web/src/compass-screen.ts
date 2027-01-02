@@ -90,6 +90,8 @@ export function openCompassScreen(token: string, scene: Scene, onLostPlace: () =
         isConnected = true;
         partner = message.partner ?? null;
         vapidKey = message.vapidKey;
+        scene.view.myLook = message.look;
+        if (partner) scene.view.partnerLook = partner.look;
         render();
         break;
       case 'nudge':

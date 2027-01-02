@@ -27,6 +27,7 @@ var (
 	ErrWrongKey = errors.New("la clave no es correcta")
 	ErrLocked   = errors.New("demasiados intentos, espera unos minutos")
 	ErrBadName  = errors.New("el nombre debe tener entre 1 y 20 letras")
+	ErrBadLook  = errors.New("ese personaje no existe")
 	ErrFull     = errors.New("ya hay dos corazones conectados")
 	ErrUnknown  = errors.New("este corazón ya no está en la pareja")
 )
@@ -42,9 +43,26 @@ func (l Location) Valid() bool {
 	return l.Lat >= -90 && l.Lat <= 90 && l.Lon >= -180 && l.Lon <= 180 && l.Accuracy >= 0
 }
 
+// Look es el personaje que cada quien elige para el mapa.
+type Look string
+
+const (
+	ShortHair Look = "short"
+	LongHair  Look = "long"
+)
+
+type JoinRequest struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+	Look Look   `json:"look"`
+	// El lugar de quien se va; cero si no reemplaza a nadie.
+	Replace int `json:"replace"`
+}
+
 type Heart struct {
 	ID        int                   `json:"id"`
 	Name      string                `json:"name"`
+	Look      Look                  `json:"look"`
 	TokenHash string                `json:"tokenHash"`
 	SeenAt    int64                 `json:"seenAt"`
 	Location  *Location             `json:"location,omitempty"`
@@ -84,25 +102,28 @@ func (p *Pair) VAPID() (public, private string) {
 	return p.saved.VAPIDPublic, p.saved.VAPIDPrivate
 }
 
-// Join ocupa un lugar libre, o el de `replace` si no es cero, y devuelve el token del celular.
-func (p *Pair) Join(key, name string, replace int) (string, error) {
+// Join ocupa un lugar y devuelve el token con el que ese celular vuelve a entrar.
+func (p *Pair) Join(request JoinRequest) (string, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if err := p.checkKey(key); err != nil {
+	if err := p.checkKey(request.Key); err != nil {
 		return "", err
 	}
-	name = strings.TrimSpace(name)
+	name := strings.TrimSpace(request.Name)
 	if name == "" || utf8.RuneCountInString(name) > maxNameLength {
 		return "", ErrBadName
 	}
+	if request.Look != ShortHair && request.Look != LongHair {
+		return "", ErrBadLook
+	}
 
-	hearts := slices.DeleteFunc(slices.Clone(p.saved.Hearts), func(h Heart) bool { return h.ID == replace })
+	hearts := slices.DeleteFunc(slices.Clone(p.saved.Hearts), func(h Heart) bool { return h.ID == request.Replace })
 	if len(hearts) >= maxHearts {
 		return "", ErrFull
 	}
 	token := rand.Text()
-	hearts = append(hearts, Heart{ID: freePlace(hearts), Name: name, TokenHash: HashToken(token), SeenAt: nowMillis()})
+	hearts = append(hearts, Heart{ID: freePlace(hearts), Name: name, Look: request.Look, TokenHash: HashToken(token), SeenAt: nowMillis()})
 	return token, p.commit(hearts)
 }
 

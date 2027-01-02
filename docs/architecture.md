@@ -21,7 +21,7 @@ Cada celular manda su ubicación y recibe la del otro. El rumbo se calcula en el
 
 ## Entrar
 
-`POST /api/join` con `name`, `key` y, para reemplazar a alguien, `replace` con su número de lugar.
+`POST /api/join` con `name`, `key`, `look` (el personaje: `short` o `long`) y, para reemplazar a alguien, `replace` con su número de lugar.
 Devuelve un token que identifica al celular. Con los dos lugares ocupados responde 409 y quiénes son.
 Tras 20 claves malas en 15 minutos, nadie entra hasta que pase ese tiempo.
 

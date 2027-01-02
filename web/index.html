@@ -32,9 +32,13 @@
       </section>
 
       <section id="join" class="screen" hidden>
-        <div class="stage"></div>
         <h2 data-text="joinTitle"></h2>
         <form id="join-form">
+          <fieldset>
+            <legend data-text="look"></legend>
+            <label><input type="radio" name="look" value="short" required /><span class="stage" data-look="short"></span><span data-text="shortHair"></span></label>
+            <label><input type="radio" name="look" value="long" /><span class="stage" data-look="long"></span><span data-text="longHair"></span></label>
+          </fieldset>
           <label><span data-text="name"></span><input name="name" maxlength="20" autocomplete="given-name" required /></label>
           <label><span data-text="key"></span><input name="key" type="password" autocomplete="off" required /></label>
           <p id="join-error" class="error" role="alert"></p>

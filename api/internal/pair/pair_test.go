@@ -19,7 +19,7 @@ func open(t *testing.T) *Pair {
 
 func join(t *testing.T, p *Pair, name string, replace int) string {
 	t.Helper()
-	token, err := p.Join(key, name, replace)
+	token, err := p.Join(JoinRequest{Key: key, Name: name, Look: ShortHair, Replace: replace})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestThirdPersonMustReplaceSomeone(t *testing.T) {
 	p := open(t)
 	romeo, juliet := join(t, p, "Romeo", 0), join(t, p, "Julieta", 0)
 
-	if _, err := p.Join(key, "Paris", 0); !errors.Is(err, ErrFull) {
+	if _, err := p.Join(JoinRequest{Key: key, Name: "Paris", Look: ShortHair}); !errors.Is(err, ErrFull) {
 		t.Fatalf("esperaba ErrFull, llegó %v", err)
 	}
 
@@ -64,11 +64,11 @@ func TestLeavingFreesThePlace(t *testing.T) {
 func TestKeyLocksAfterManyFailures(t *testing.T) {
 	p := open(t)
 	for range maxFailures {
-		if _, err := p.Join("otra", "Paris", 0); !errors.Is(err, ErrWrongKey) {
+		if _, err := p.Join(JoinRequest{Key: "otra", Name: "Paris", Look: ShortHair}); !errors.Is(err, ErrWrongKey) {
 			t.Fatalf("esperaba ErrWrongKey, llegó %v", err)
 		}
 	}
-	if _, err := p.Join(key, "Romeo", 0); !errors.Is(err, ErrLocked) {
+	if _, err := p.Join(JoinRequest{Key: key, Name: "Romeo", Look: ShortHair}); !errors.Is(err, ErrLocked) {
 		t.Errorf("esperaba ErrLocked, llegó %v", err)
 	}
 }

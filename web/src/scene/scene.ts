@@ -1,3 +1,4 @@
+import type { Look } from '../connection.ts';
 import { turnBetween } from '../geo.ts';
 import {
   BIG_HEART,
@@ -11,10 +12,9 @@ import {
   fullStitch,
   HEART,
   HOUSE,
-  LONG_HAIR,
   LOST_HEART,
+  PEOPLE,
   pixel,
-  SHORT_HAIR,
   STITCH,
   sew,
   TREE,
@@ -36,6 +36,8 @@ interface View {
   bpm: number;
   isPartnerOnline: boolean;
   isTogether: boolean;
+  myLook: Look;
+  partnerLook: Look;
 }
 
 interface FloatingHeart {
@@ -63,6 +65,8 @@ export class Scene {
     bpm: 50,
     isPartnerOnline: false,
     isTogether: false,
+    myLook: 'short',
+    partnerLook: 'long',
   };
 
   private readonly element: HTMLCanvasElement;
@@ -78,7 +82,7 @@ export class Scene {
   private nextHeartAt = 0;
   private hearts: FloatingHeart[] = [];
 
-  /** Cada pantalla reserva con un `stage` el espacio de su dibujo. */
+  /** Cada `stage` reserva en el HTML el espacio de un dibujo. */
   constructor(element: HTMLCanvasElement, stages: Iterable<HTMLElement>) {
     const canvas = element.getContext('2d');
     if (!canvas) throw new Error('Este navegador no tiene canvas');
@@ -128,8 +132,7 @@ export class Scene {
     this.canvas.fillStyle = this.colors.background;
     this.canvas.fillRect(0, 0, this.element.width, this.element.height);
     this.drawBand();
-    const area = this.visibleArea();
-    if (area) this.drawStage(area);
+    for (const stage of this.stages) if (stage.clientHeight > 0) this.drawStage(stage);
     for (const { x, y, phase } of this.hearts) {
       drawSmall(this.canvas, HEART, x + Math.sin(phase + y / 14) * 5, y, this.colors);
     }
@@ -152,9 +155,7 @@ export class Scene {
     }
   }
 
-  private visibleArea(): Area | null {
-    const stage = this.stages.find(({ clientHeight }) => clientHeight > 0);
-    if (!stage) return null;
+  private areaOf(stage: HTMLElement): Area {
     const box = stage.getBoundingClientRect();
     return {
       x: Math.round(box.left / this.scale),
@@ -164,11 +165,14 @@ export class Scene {
     };
   }
 
-  private drawStage(area: Area) {
+  private drawStage(stage: HTMLElement) {
+    const area = this.areaOf(stage);
     const x = area.x + Math.round(area.width / 2);
     const y = area.y + Math.round(area.height / 2);
     const sewingFor = this.time - this.sewingSince;
-    if (!this.view.isDialVisible) this.drawCouple(x, y);
+    const { look } = stage.dataset;
+    if (look === 'short' || look === 'long') sew(this.canvas, PEOPLE[look], x, y, this.colors);
+    else if (!this.view.isDialVisible) this.drawCouple(x, y);
     else if (this.view.isTogether) this.drawSewnHeart(x, y, Number.POSITIVE_INFINITY);
     else if (sewingFor < SEWN_HEART_LASTS) this.drawSewnHeart(x, y, sewingFor);
     else this.drawMap(x, y, area);
@@ -184,8 +188,8 @@ export class Scene {
   }
 
   private drawCouple(x: number, y: number) {
-    sew(this.canvas, SHORT_HAIR, x - 26, y, this.colors);
-    sew(this.canvas, LONG_HAIR, x + 26, y, this.colors);
+    sew(this.canvas, PEOPLE.short, x - 26, y, this.colors);
+    sew(this.canvas, PEOPLE.long, x + 26, y, this.colors);
     HEART.forEach((row, dy) => {
       [...row].forEach((symbol, dx) => {
         if (symbol === '.' || dx % 2 !== dy % 2) return;
@@ -211,8 +215,8 @@ export class Scene {
         }
       });
     });
-    sew(this.canvas, SHORT_HAIR, x - 14, y + 20, this.colors);
-    sew(this.canvas, LONG_HAIR, x + 14, y + 20, this.colors);
+    sew(this.canvas, PEOPLE[this.view.myLook], x - 14, y + 20, this.colors);
+    sew(this.canvas, PEOPLE[this.view.partnerLook], x + 14, y + 20, this.colors);
   }
 
   private drawMap(x: number, y: number, { width, height }: Area) {
@@ -229,7 +233,7 @@ export class Scene {
     drawNorth(this.canvas, x + northX, y + northY, this.colors);
 
     this.drawThread(x, y, radius);
-    sew(this.canvas, SHORT_HAIR, x, y, this.colors);
+    sew(this.canvas, PEOPLE[this.view.myLook], x, y, this.colors);
   }
 
   // El paisaje va en las esquinas y se quita antes de estorbar al corazón

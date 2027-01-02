@@ -4,8 +4,11 @@ export interface Location {
   accuracy: number;
 }
 
+export type Look = 'short' | 'long';
+
 export interface Partner {
   name: string;
+  look: Look;
   online: boolean;
   seenAt: number;
   location: (Location & { at: number }) | null;
@@ -21,7 +24,7 @@ type Outgoing =
   | { type: 'hide' | 'leave' | Nudge };
 
 export type Incoming =
-  | { type: 'state'; vapidKey: string; partner?: Partner }
+  | { type: 'state'; vapidKey: string; look: Look; partner?: Partner }
   | { type: 'nudge'; kind: Nudge }
   | { type: 'delivered'; kind: Nudge; to: 'screen' | 'push' | 'nowhere' };
 
@@ -104,9 +107,16 @@ export interface TakenPlace {
 type JoinError = 'wrongKey' | 'locked' | 'badName' | 'other';
 type JoinResult = { token: string } | { places: TakenPlace[] } | { error: JoinError };
 
-export async function joinPair(name: string, key: string, replace = 0): Promise<JoinResult> {
+interface JoinRequest {
+  name: string;
+  key: string;
+  look: string;
+  replace: number;
+}
+
+export async function joinPair(request: JoinRequest): Promise<JoinResult> {
   try {
-    const response = await fetch('/api/join', { method: 'POST', body: JSON.stringify({ name, key, replace }) });
+    const response = await fetch('/api/join', { method: 'POST', body: JSON.stringify(request) });
     const body = await response.json();
     if (response.ok) return { token: body.token };
     if (body.error === 'full') return { places: body.hearts };

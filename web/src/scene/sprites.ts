@@ -1,3 +1,5 @@
+import type { Look } from '../connection.ts';
+
 // Un símbolo por puntada. Los nombres son los tokens de styles.css
 export const COLOR_NAMES = ['background', 'foreground', 'muted', 'primary', 'accent'] as const;
 export type Colors = Record<(typeof COLOR_NAMES)[number], string>;
@@ -21,8 +23,9 @@ export const BIG_HEART: Sprite = [
 export const TREE: Sprite = ['..a..', '.aaa.', '.aaa.', 'aaaaa', 'aaaaa', '..m..', '..m..'];
 export const HOUSE: Sprite = ['...p...', '..ppp..', '.ppppp.', 'ppppppp', '.f.fff.', '.fffaf.', '.fffaf.'];
 export const BIRD: Sprite = ['aa...', '.aaaa', '..aam', '..m..'];
-export const SHORT_HAIR: Sprite = ['.fff.', '.f.f.', '.....', 'ppppp', '.ppp.', '.f.f.'];
-export const LONG_HAIR: Sprite = ['.fff.', 'ff.ff', 'f...f', '.aaa.', 'aaaaa', '.f.f.'];
+const SHORT_HAIR: Sprite = ['.fff.', '.f.f.', '.....', 'ppppp', '.ppp.', '.f.f.'];
+const LONG_HAIR: Sprite = ['.fff.', 'ff.ff', 'f...f', '.aaa.', 'aaaaa', '.f.f.'];
+export const PEOPLE: Record<Look, Sprite> = { short: SHORT_HAIR, long: LONG_HAIR };
 const NORTH: Sprite = ['f...f', 'ff..f', 'ff..f', 'f.f.f', 'f..ff', 'f..ff', 'f...f'];
 
 export const STITCH = 3;
